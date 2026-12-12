@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.ArcFuel" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/arc_background</item>
+        <item name="android:statusBarColor">@color/arc_background</item>
+        <item name="android:navigationBarColor">@color/arc_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

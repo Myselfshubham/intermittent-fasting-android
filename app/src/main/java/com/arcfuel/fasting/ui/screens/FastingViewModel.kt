@@ -1,0 +1,67 @@
+package com.arcfuel.fasting.ui.screens
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.arcfuel.fasting.ArcFuelApplication
+import com.arcfuel.fasting.domain.FastSession
+import com.arcfuel.fasting.domain.FastingStats
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class FastingUiState(
+    val nowMillis: Long = 0L,
+    val activeFast: FastSession? = null,
+    val selectedHours: Int = 16,
+    val history: List<FastSession> = emptyList(),
+    val stats: FastingStats = FastingStats(totalFasts = 0, goalsReached = 0, longestFastHours = 0.0),
+)
+
+class FastingViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val repository = (application as ArcFuelApplication).repository
+
+    private val clock = flow {
+        while (true) {
+            emit(System.currentTimeMillis())
+            delay(TICK_MILLIS)
+        }
+    }
+
+    val state: StateFlow<FastingUiState> = combine(
+        clock,
+        repository.observeActiveFast(),
+        repository.observeFasts(),
+        repository.goalsStore.selectedFastHours,
+    ) { now, active, all, hours ->
+        FastingUiState(
+            nowMillis = now,
+            activeFast = active,
+            selectedHours = hours,
+            history = all.filterNot { it.isActive }.take(HISTORY_LIMIT),
+            stats = FastingStats.from(all, now),
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FastingUiState())
+
+    fun selectHours(hours: Int) {
+        viewModelScope.launch { repository.goalsStore.saveSelectedFastHours(hours) }
+    }
+
+    fun startFast(hours: Int) {
+        viewModelScope.launch { repository.startFast(hours, System.currentTimeMillis()) }
+    }
+
+    fun endFast(session: FastSession) {
+        viewModelScope.launch { repository.endFast(session.id, System.currentTimeMillis()) }
+    }
+
+    private companion object {
+        const val TICK_MILLIS = 1_000L
+        const val HISTORY_LIMIT = 30
+    }
+}
