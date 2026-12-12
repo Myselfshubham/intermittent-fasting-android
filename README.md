@@ -27,7 +27,8 @@ Arc Fuel only uses the internet for one thing: checking whether a newer build ex
 
 ## Features
 
-- **Fast**: start an intermittent-fasting timer with presets (10, 12, 16, 18 and 20 hours) or a custom duration from 1 to 72 hours. A circular phase ring shows the 24-hour clock, with a colored arc for each fasting stage (fed, post-absorptive, fat burning, ketosis, autophagy). Reaching your goal triggers a burst animation. Fast history and stats are kept on the device.
+- **Fast**: start an intermittent-fasting timer with presets (10, 12, 16, 18 and 20 hours) or a custom duration from 1 to 72 hours. A circular 24-hour ring is labelled every 3 hours and has a tick for each hour, with a coloured arc for each fasting stage. Reaching your goal triggers a burst animation. Fast history and stats are kept on the device.
+- **Streak**: a calendar ticks each day that had a finished fast longer than 10 hours. The day is counted by the local date the fast ended. The current streak can start from today or yesterday, and the best streak is shown beside it. The active fast is not counted until it ends.
 - **Foods**: save a food once with its calories, protein, carbs and fat per 100 g. If calories are left blank, they are estimated from the macros using 4/4/9 kcal per gram.
 - **Diary**: log a day by picking a saved food and entering grams. Calories and macros are calculated automatically from the saved per-100 g values. Daily goals are editable.
 - **Settings** (gear icon, top right):
@@ -38,9 +39,26 @@ Each diary entry stores a snapshot of the food's per-100 g values, so editing or
 
 ## Look and feel
 
-- Space-black HUD palette with arc-reactor cyan and vibranium gold accents.
+- Space-black HUD palette with arc-reactor cyan, Iron Man red, vibranium gold and Captain America blue accents.
 - Typography: [Orbitron](https://fonts.google.com/specimen/Orbitron) for the HUD and [Bebas Neue](https://fonts.google.com/specimen/Bebas+Neue) for headings, both under the SIL Open Font License.
-- Launcher icon and splash logo: an original shield. Animations use springy presses, sweeping rings and fade-slide transitions.
+- Launcher icon and splash logo: an original round shield (silver rim, red, white and blue rings, gold centre). It has no star and does not use any Marvel artwork.
+- Splash backdrop: [The Earth seen from Apollo 17](https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg) by NASA and the Apollo 17 crew, public domain, from Wikimedia Commons. Downloaded unchanged at 1280 px and dimmed in the app.
+- Animations use springy presses, sweeping rings, spring-in streak ticks and fade-slide transitions.
+
+## Fasting stages
+
+The 24-hour ring is divided into five stages. Each stage starts at the hour shown.
+
+| Stage | Hours | What is happening (approximate) |
+| --- | --- | --- |
+| Fed | 0–4 h | Digesting. Insulin is high and blood sugar is rising. |
+| Post-absorptive | 4–12 h | Insulin falls. The liver releases stored glycogen. |
+| Fat burning | 12–16 h | Glycogen runs low. Fat burning rises. |
+| Ketosis | 16–24 h | The liver makes ketones, which become a main fuel. |
+| Autophagy | 24 h+ | Cell recycling is thought to rise. Timing is an estimate. |
+
+These bands follow a commonly cited timeline. Individual timings vary.
+
 
 ## Requirements
 

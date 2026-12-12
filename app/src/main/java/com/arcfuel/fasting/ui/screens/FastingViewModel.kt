@@ -6,6 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.arcfuel.fasting.ArcFuelApplication
 import com.arcfuel.fasting.domain.FastSession
 import com.arcfuel.fasting.domain.FastingStats
+import com.arcfuel.fasting.domain.StreakCalculator
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -16,10 +20,14 @@ import kotlinx.coroutines.launch
 
 data class FastingUiState(
     val nowMillis: Long = 0L,
+    val today: LocalDate = LocalDate.now(),
     val activeFast: FastSession? = null,
     val selectedHours: Int = 16,
     val history: List<FastSession> = emptyList(),
     val stats: FastingStats = FastingStats(totalFasts = 0, goalsReached = 0, longestFastHours = 0.0),
+    val completedDays: Set<LocalDate> = emptySet(),
+    val currentStreak: Int = 0,
+    val bestStreak: Int = 0,
 )
 
 class FastingViewModel(application: Application) : AndroidViewModel(application) {
@@ -39,12 +47,19 @@ class FastingViewModel(application: Application) : AndroidViewModel(application)
         repository.observeFasts(),
         repository.goalsStore.selectedFastHours,
     ) { now, active, all, hours ->
+        val zone = ZoneId.systemDefault()
+        val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        val days = StreakCalculator.completedDays(all, zone)
         FastingUiState(
             nowMillis = now,
+            today = today,
             activeFast = active,
             selectedHours = hours,
             history = all.filterNot { it.isActive }.take(HISTORY_LIMIT),
             stats = FastingStats.from(all, now),
+            completedDays = days,
+            currentStreak = StreakCalculator.currentStreak(days, today),
+            bestStreak = StreakCalculator.longestStreak(days),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FastingUiState())
 

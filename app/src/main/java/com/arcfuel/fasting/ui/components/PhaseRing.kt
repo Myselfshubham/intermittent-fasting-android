@@ -1,5 +1,6 @@
 package com.arcfuel.fasting.ui.components
 
+import android.graphics.Paint
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -21,6 +22,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.arcfuel.fasting.domain.FastingStage
@@ -93,6 +96,24 @@ fun PhaseRing(
                     start = pointOnRing(center, outer, angle),
                     end = pointOnRing(center, outer + length, angle),
                     strokeWidth = 1.5.dp.toPx(),
+                )
+            }
+
+            // Hour labels sit inside the band so they never collide with the outer hourly ticks.
+            val labelPaint = Paint().apply {
+                isAntiAlias = true
+                textAlign = Paint.Align.CENTER
+                textSize = 10.dp.toPx()
+                color = TextMuted.copy(alpha = 0.9f).toArgb()
+            }
+            val labelRadius = radius - stroke - 10.dp.toPx()
+            for (hour in 0 until CLOCK_HOURS.toInt() step 3) {
+                val point = pointOnRing(center, labelRadius, clockAngle(hour / CLOCK_HOURS.toFloat()))
+                drawContext.canvas.nativeCanvas.drawText(
+                    hour.toString(),
+                    point.x,
+                    point.y + labelPaint.textSize / 3f,
+                    labelPaint,
                 )
             }
 

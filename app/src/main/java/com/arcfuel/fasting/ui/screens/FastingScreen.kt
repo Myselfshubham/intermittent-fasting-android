@@ -59,12 +59,14 @@ import com.arcfuel.fasting.domain.FastingCalculator
 import com.arcfuel.fasting.domain.FastingPreset
 import com.arcfuel.fasting.domain.FastingStage
 import com.arcfuel.fasting.domain.FastingStats
+import com.arcfuel.fasting.domain.STREAK_MIN_HOURS
 import com.arcfuel.fasting.ui.components.GoalBurst
 import com.arcfuel.fasting.ui.components.GradientButton
 import com.arcfuel.fasting.ui.components.HudCard
 import com.arcfuel.fasting.ui.components.HudSectionTitle
 import com.arcfuel.fasting.ui.components.PhaseRing
 import com.arcfuel.fasting.ui.components.StageTimeline
+import com.arcfuel.fasting.ui.components.StreakCalendar
 import com.arcfuel.fasting.ui.components.accent
 import com.arcfuel.fasting.ui.components.pressScale
 import com.arcfuel.fasting.ui.formatDateTime
@@ -114,7 +116,14 @@ fun FastingScreen(viewModel: FastingViewModel = viewModel()) {
             )
         }
 
-        StatsRow(state.stats)
+        StatsRow(state.stats, state.currentStreak)
+        HudSectionTitle("Streak")
+        StreakCalendar(completedDays = state.completedDays, today = state.today, accent = HulkGreen)
+        Text(
+            "A tick marks a day with a finished fast longer than ${STREAK_MIN_HOURS.toInt()}h. Best streak: ${state.bestStreak} days.",
+            style = MaterialTheme.typography.labelSmall,
+            color = TextMuted,
+        )
         FastHistory(state.history, state.nowMillis)
         Spacer(Modifier.height(24.dp))
     }
@@ -342,14 +351,15 @@ private fun InfoTile(
 }
 
 @Composable
-private fun StatsRow(stats: FastingStats) {
+private fun StatsRow(stats: FastingStats, streak: Int) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        StatTile("STREAK", "${streak}d", HulkGreen, Modifier.weight(1f))
         StatTile("FASTS", stats.totalFasts.toString(), ArcCyan, Modifier.weight(1f))
-        StatTile("GOALS HIT", stats.goalsReached.toString(), HulkGreen, Modifier.weight(1f))
+        StatTile("GOALS HIT", stats.goalsReached.toString(), VibraniumGold, Modifier.weight(1f))
         StatTile(
             "LONGEST",
             String.format(java.util.Locale.US, "%.0fh", stats.longestFastHours),
-            VibraniumGold,
+            IronRed,
             Modifier.weight(1f),
         )
     }

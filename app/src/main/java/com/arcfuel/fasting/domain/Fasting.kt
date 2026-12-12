@@ -14,12 +14,13 @@ enum class FastingPreset(val hours: Int, val label: String) {
     }
 }
 
-enum class FastingStage(val title: String, val startHour: Double, val description: String) {
-    FED("Fed", 0.0, "Digesting. Blood sugar is rising."),
-    POST_ABSORPTIVE("Post-absorptive", 4.0, "Insulin falls. Your body starts tapping liver glycogen."),
-    FAT_BURNING("Fat burning", 12.0, "Glycogen is running low. Fat burning picks up."),
-    KETOSIS("Ketosis", 18.0, "Ketones are rising. Fat is becoming the main fuel."),
-    AUTOPHAGY("Autophagy", 24.0, "Cellular clean-up ramps up. Timing is an estimate.");
+/** Stage bands follow the commonly cited fasting timeline: 0-4h, 4-12h, 12-16h, 16-24h, then 24h+. */
+enum class FastingStage(val title: String, val startHour: Double, val rangeLabel: String, val description: String) {
+    FED("Fed", 0.0, "0–4h", "Digesting. Insulin is high and blood sugar is rising."),
+    POST_ABSORPTIVE("Post-absorptive", 4.0, "4–12h", "Insulin falls. The liver releases stored glycogen."),
+    FAT_BURNING("Fat burning", 12.0, "12–16h", "Glycogen runs low. Fat burning rises."),
+    KETOSIS("Ketosis", 16.0, "16–24h", "The liver makes ketones, which become a main fuel."),
+    AUTOPHAGY("Autophagy", 24.0, "24h+", "Cell recycling is thought to rise. Timing is an estimate.");
 
     companion object {
         fun forElapsedHours(elapsedHours: Double): FastingStage =
