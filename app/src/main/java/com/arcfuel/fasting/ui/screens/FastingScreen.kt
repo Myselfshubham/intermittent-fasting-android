@@ -59,12 +59,13 @@ import com.arcfuel.fasting.domain.FastingCalculator
 import com.arcfuel.fasting.domain.FastingPreset
 import com.arcfuel.fasting.domain.FastingStage
 import com.arcfuel.fasting.domain.FastingStats
-import com.arcfuel.fasting.ui.components.ArcReactorDial
 import com.arcfuel.fasting.ui.components.GoalBurst
 import com.arcfuel.fasting.ui.components.GradientButton
 import com.arcfuel.fasting.ui.components.HudCard
 import com.arcfuel.fasting.ui.components.HudSectionTitle
+import com.arcfuel.fasting.ui.components.PhaseRing
 import com.arcfuel.fasting.ui.components.StageTimeline
+import com.arcfuel.fasting.ui.components.accent
 import com.arcfuel.fasting.ui.components.pressScale
 import com.arcfuel.fasting.ui.formatDateTime
 import com.arcfuel.fasting.ui.formatHms
@@ -95,15 +96,6 @@ fun FastingScreen(viewModel: FastingViewModel = viewModel()) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Text("ARC FUEL", style = MaterialTheme.typography.headlineMedium, color = ArcCyan)
-            Text(
-                "INTERMITTENT FASTING // POWER THE SUIT",
-                style = MaterialTheme.typography.labelSmall,
-                color = TextMuted,
-            )
-        }
-
         if (active == null) {
             ProtocolPicker(
                 selectedHours = state.selectedHours,
@@ -242,7 +234,7 @@ private fun ProtocolChip(
 private fun IdleDial(hours: Int, onStart: () -> Unit) {
     val eatingWindow = FastingCalculator.eatingWindowHours(hours)
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        ArcReactorDial(progress = 0f) {
+        PhaseRing(elapsedHours = 0.0, goalHours = hours) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("READY", style = MaterialTheme.typography.labelMedium, color = ArcCyan)
                 Text("${hours}h", style = MaterialTheme.typography.displayLarge, color = TextPrimary)
@@ -272,15 +264,14 @@ private fun ActiveFast(
     val elapsedMillis = session.elapsedMillis(nowMillis)
     val elapsedHours = FastingCalculator.elapsedHours(session, nowMillis)
     val stage = FastingStage.forElapsedHours(elapsedHours)
-    val progress = FastingCalculator.progress(session, nowMillis)
     val reached = session.reachedGoal(nowMillis)
     val remaining = FastingCalculator.remainingMillis(session, nowMillis)
 
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Box(contentAlignment = Alignment.Center) {
-            ArcReactorDial(
-                progress = progress,
-                accent = if (reached) HulkGreen else ArcCyan,
+            PhaseRing(
+                elapsedHours = elapsedHours,
+                goalHours = session.targetHours,
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
@@ -432,12 +423,4 @@ private fun FastHistoryRow(session: FastSession, nowMillis: Long) {
             )
         }
     }
-}
-
-private fun FastingStage.accent(): Color = when (this) {
-    FastingStage.FED -> TextMuted
-    FastingStage.POST_ABSORPTIVE -> ArcCyan
-    FastingStage.FAT_BURNING -> VibraniumGold
-    FastingStage.KETOSIS -> IronRed
-    FastingStage.AUTOPHAGY -> HulkGreen
 }

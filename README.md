@@ -1,6 +1,8 @@
 # Arc Fuel
 
-**Intermittent fasting timer and calorie/macro tracker for Android, wrapped in an Avengers-inspired HUD.**
+**Intermittent fasting timer and calorie/macro tracker for Android, wrapped in an original Marvel-inspired HUD.**
+
+Arc Fuel is an unofficial fan-made app. It is not affiliated with or endorsed by Marvel. All artwork, icons and animations in this project are original.
 
 [![Android build](https://github.com/Myselfshubham/intermittent-fasting-android/actions/workflows/android-build.yml/badge.svg)](https://github.com/Myselfshubham/intermittent-fasting-android/actions/workflows/android-build.yml)
 [![Latest release](https://img.shields.io/github/v/release/Myselfshubham/intermittent-fasting-android?label=latest%20build&color=29E3FF)](https://github.com/Myselfshubham/intermittent-fasting-android/releases/latest)
@@ -21,15 +23,24 @@ This link always points to the newest build from `main`, rebuilt automatically o
 2. When prompted, allow installs from this source (your browser or file manager).
 3. Open `ArcFuel-debug.apk` and tap **Install**.
 
-Arc Fuel has no internet permission. All of your data stays on the device.
+Arc Fuel only uses the internet for one thing: checking whether a newer build exists when you tap **Check for updates** in Settings. Your food, diary and fasting data never leave the device unless you export a backup file yourself.
 
 ## Features
 
-- **Fast**: start an intermittent-fasting timer with presets (10:14, 12:12, 16:8, 18:6, 20:4) or a custom duration from 1 to 72 hours. The arc-reactor dial shows progress, a stage timeline shows the approximate fasting phase, and reaching your goal triggers a burst animation. Fast history and stats are kept on the device.
+- **Fast**: start an intermittent-fasting timer with presets (10, 12, 16, 18 and 20 hours) or a custom duration from 1 to 72 hours. A circular phase ring shows the 24-hour clock, with a colored arc for each fasting stage (fed, post-absorptive, fat burning, ketosis, autophagy). Reaching your goal triggers a burst animation. Fast history and stats are kept on the device.
 - **Foods**: save a food once with its calories, protein, carbs and fat per 100 g. If calories are left blank, they are estimated from the macros using 4/4/9 kcal per gram.
 - **Diary**: log a day by picking a saved food and entering grams. Calories and macros are calculated automatically from the saved per-100 g values. Daily goals are editable.
+- **Settings** (gear icon, top right):
+  - **Data vault**: export all foods, diary entries, fasts and goals to a JSON file, or import a file from a previous export. Duplicates are skipped, so importing the same file twice is safe.
+  - **Updates**: check for a newer build, download it inside the app and install it.
 
 Each diary entry stores a snapshot of the food's per-100 g values, so editing or deleting a saved food does not change past logs.
+
+## Look and feel
+
+- Space-black HUD palette with arc-reactor cyan and vibranium gold accents.
+- Typography: [Orbitron](https://fonts.google.com/specimen/Orbitron) for the HUD and [Bebas Neue](https://fonts.google.com/specimen/Bebas+Neue) for headings, both under the SIL Open Font License.
+- Launcher icon and splash logo: an original shield. Animations use springy presses, sweeping rings and fade-slide transitions.
 
 ## Requirements
 
@@ -48,7 +59,7 @@ Each diary entry stores a snapshot of the food's per-100 g values, so editing or
 .\gradlew.bat assembleDebug       # debug APK: app\build\outputs\apk\debug\app-debug.apk
 ```
 
-Unit tests live in `app/src/test/java/com/arcfuel/fasting/domain/` and cover nutrition scaling, Atwater estimates, input parsing, fasting stage boundaries, custom-hour limits, progress clamping and fast stats.
+Unit tests live in `app/src/test/java/`. They cover nutrition scaling, Atwater estimates, input parsing, fasting stage boundaries, custom-hour limits, progress clamping, fast stats, backup encoding and decoding, and update manifest parsing.
 
 ## CI/CD
 
@@ -57,9 +68,44 @@ The workflow in [android-build.yml](.github/workflows/android-build.yml) runs on
 | Trigger | What happens |
 | --- | --- |
 | Push to any branch | Runs unit tests, builds the debug APK and uploads it as a workflow artifact (kept 14 days) |
-| Push to `main` | Also replaces the [`latest` release](https://github.com/Myselfshubham/intermittent-fasting-android/releases/latest) with the new APK, which the download button above uses |
+| Push to `main` | Also replaces the [`latest` release](https://github.com/Myselfshubham/intermittent-fasting-android/releases/latest) with the new APK and a `version.json` manifest, which the download button and the in-app updater use |
 
-The release is recreated on every `main` build, so the download link never changes and always serves the newest APK.
+Each build gets `versionCode` = the GitHub run number, so every new build is newer than the last one. The release is recreated on every `main` build, so the download link never changes and always serves the newest APK.
+
+### Signing key for in-place updates
+
+Android only installs an update over an app signed with the same key. Without a stored key, every CI runner creates a new throwaway key, so updates fail with "app not installed" or "signatures conflict". Set up a release key once:
+
+1. Create a keystore on your own machine (keep it private, never commit it):
+
+   ```powershell
+   keytool -genkeypair -v -keystore arcfuel-release.jks -alias arcfuel -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+2. Encode it as base64 for a secret:
+
+   ```powershell
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("arcfuel-release.jks")) | Set-Clipboard
+   ```
+
+3. In the repository, go to **Settings > Secrets and variables > Actions** and add:
+
+   | Secret | Value |
+   | --- | --- |
+   | `ARCFUEL_KEYSTORE_B64` | the base64 text from step 2 |
+   | `ARCFUEL_KEYSTORE_PASSWORD` | the keystore password you chose |
+   | `ARCFUEL_KEY_ALIAS` | `arcfuel` (or the alias you used) |
+   | `ARCFUEL_KEY_PASSWORD` | the key password you chose |
+
+4. Run the workflow again. Builds from then on are signed with the same key.
+
+Builds made before this key existed were signed by a different key. Export a backup from Settings, uninstall Arc Fuel once, install the new APK, and import the backup.
+
+## Updates in the app
+
+1. Tap the gear icon at the top right to open **Settings**.
+2. Under **Updates**, tap **Check for updates**.
+3. If a newer build is available, tap **Download update**, then **Install**. Android may ask you to allow installs from Arc Fuel the first time. Grant it and tap **Install** again.
 
 ## Tech stack
 
@@ -71,7 +117,8 @@ The release is recreated on every `main` build, so the download link never chang
 ## Project layout
 
 - `domain/`: pure Kotlin logic (fasting calculations, nutrition math, input parsing)
-- `data/`: Room database for foods and diary entries, DataStore for settings and goals
+- `data/`: Room database for foods and diary entries, DataStore for settings and goals, and the JSON backup codec
+- `update/`: update manifest parsing, download and install through a FileProvider
 - `ui/`: Jetpack Compose screens, view models, reusable HUD components and theme
 
 ## Fasting stage disclaimer

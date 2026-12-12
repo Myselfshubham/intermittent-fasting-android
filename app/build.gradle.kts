@@ -5,6 +5,9 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
+// CI sets these. Each main build gets a higher versionCode so the in-app updater can tell builds apart.
+val ciKeystorePath: String? = System.getenv("ARCFUEL_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+
 android {
     namespace = "com.arcfuel.fasting"
     compileSdk = 35
@@ -13,11 +16,25 @@ android {
         applicationId = "com.arcfuel.fasting"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = System.getenv("ARCFUEL_VERSION_CODE")?.toIntOrNull() ?: 2
+        versionName = System.getenv("ARCFUEL_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.1.0"
+    }
+
+    signingConfigs {
+        if (ciKeystorePath != null) {
+            create("ci") {
+                storeFile = file(ciKeystorePath)
+                storePassword = System.getenv("ARCFUEL_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ARCFUEL_KEY_ALIAS")
+                keyPassword = System.getenv("ARCFUEL_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
+        getByName("debug") {
+            if (ciKeystorePath != null) signingConfig = signingConfigs.getByName("ci")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -69,5 +86,6 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
 }

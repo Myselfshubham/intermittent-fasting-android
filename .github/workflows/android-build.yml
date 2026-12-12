@@ -37,17 +37,49 @@ jobs:
           chmod +x gradlew
           ./gradlew testDebugUnitTest --no-daemon
 
+      - name: Restore release signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ARCFUEL_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/arcfuel.keystore"
+            echo "ARCFUEL_KEYSTORE_PATH=$RUNNER_TEMP/arcfuel.keystore" >> "$GITHUB_ENV"
+            echo "Signing with the repository release key."
+          else
+            echo "::warning::ARCFUEL_KEYSTORE_B64 is not set. The APK uses a throwaway key, so installed copies cannot update in place."
+          fi
+
       - name: Build debug APK
+        env:
+          ARCFUEL_VERSION_CODE: ${{ github.run_number }}
+          ARCFUEL_VERSION_NAME: "1.1.${{ github.run_number }}"
+          ARCFUEL_KEYSTORE_PASSWORD: ${{ secrets.ARCFUEL_KEYSTORE_PASSWORD }}
+          ARCFUEL_KEY_ALIAS: ${{ secrets.ARCFUEL_KEY_ALIAS }}
+          ARCFUEL_KEY_PASSWORD: ${{ secrets.ARCFUEL_KEY_PASSWORD }}
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Name the APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk ArcFuel-debug.apk
+      - name: Name the APK and write update manifest
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: "1.1.${{ github.run_number }}"
+          REPO: ${{ github.repository }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk ArcFuel-debug.apk
+          cat > version.json <<EOF
+          {
+            "versionCode": $VERSION_CODE,
+            "versionName": "$VERSION_NAME",
+            "apkUrl": "https://github.com/$REPO/releases/latest/download/ArcFuel-debug.apk"
+          }
+          EOF
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: ArcFuel-debug
-          path: ArcFuel-debug.apk
+          path: |
+            ArcFuel-debug.apk
+            version.json
           retention-days: 14
 
       - name: Publish latest release
@@ -57,7 +89,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest ArcFuel-debug.apk \
+          gh release create latest ArcFuel-debug.apk version.json \
             --latest \
             --target "$GITHUB_SHA" \
             --title "Latest build" \

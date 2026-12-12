@@ -13,6 +13,9 @@ interface FoodDao {
     @Query("SELECT * FROM foods ORDER BY name COLLATE NOCASE ASC")
     fun observeAll(): Flow<List<FoodEntity>>
 
+    @Query("SELECT * FROM foods")
+    suspend fun getAll(): List<FoodEntity>
+
     @Insert
     suspend fun insert(food: FoodEntity): Long
 
@@ -28,6 +31,9 @@ interface FoodLogDao {
     @Query("SELECT * FROM food_log WHERE epochDay = :epochDay ORDER BY loggedAtMillis ASC")
     fun observeDay(epochDay: Long): Flow<List<FoodLogEntity>>
 
+    @Query("SELECT * FROM food_log")
+    suspend fun getAll(): List<FoodLogEntity>
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(entry: FoodLogEntity): Long
 
@@ -39,6 +45,9 @@ interface FoodLogDao {
 interface FastDao {
     @Query("SELECT * FROM fasts ORDER BY startedAtMillis DESC")
     fun observeAll(): Flow<List<FastEntity>>
+
+    @Query("SELECT * FROM fasts")
+    suspend fun getAll(): List<FastEntity>
 
     @Query("SELECT * FROM fasts WHERE endedAtMillis IS NULL ORDER BY startedAtMillis DESC LIMIT 1")
     fun observeActive(): Flow<FastEntity?>

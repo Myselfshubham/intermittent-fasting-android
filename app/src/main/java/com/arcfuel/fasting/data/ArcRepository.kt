@@ -4,7 +4,12 @@ import com.arcfuel.fasting.domain.FastSession
 import com.arcfuel.fasting.domain.Macros
 import com.arcfuel.fasting.domain.NutritionCalculator
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+
+data class ImportSummary(val foods: Int, val diary: Int, val fasts: Int) {
+    val total: Int get() = foods + diary + fasts
+}
 
 data class Food(
     val id: Long,
@@ -88,6 +93,96 @@ class ArcRepository(
     }
 
     suspend fun endFast(sessionId: Long, nowMillis: Long) = fastDao.markEnded(sessionId, nowMillis)
+
+    suspend fun exportBackup(nowMillis: Long): ArcBackup = ArcBackup(
+        exportedAtMillis = nowMillis,
+        foods = foodDao.getAll().map {
+            BackupFood(it.name, Macros(it.caloriesPer100g, it.proteinPer100g, it.carbsPer100g, it.fatPer100g))
+        },
+        diary = foodLogDao.getAll().map {
+            BackupDiaryEntry(
+                epochDay = it.epochDay,
+                foodName = it.foodName,
+                grams = it.grams,
+                per100g = Macros(it.caloriesPer100g, it.proteinPer100g, it.carbsPer100g, it.fatPer100g),
+                loggedAtMillis = it.loggedAtMillis,
+            )
+        },
+        fasts = fastDao.getAll().map {
+            BackupFast(it.startedAtMillis, it.endedAtMillis, it.targetHours)
+        },
+        goals = goalsStore.goals.first(),
+        selectedFastHours = goalsStore.selectedFastHours.first(),
+    )
+
+    /**
+     * Merges a backup into the local data. Records already present are skipped, so importing
+     * the same file twice does not duplicate anything.
+     */
+    suspend fun importBackup(backup: ArcBackup): ImportSummary {
+        val existingFoods = foodDao.getAll()
+        val knownFoodNames = existingFoods.map { normalizeName(it.name) }.toMutableSet()
+        var foodsAdded = 0
+        backup.foods.forEach { food ->
+            if (knownFoodNames.add(normalizeName(food.name))) {
+                foodDao.insert(
+                    FoodEntity(
+                        name = food.name.trim(),
+                        caloriesPer100g = food.per100g.calories,
+                        proteinPer100g = food.per100g.protein,
+                        carbsPer100g = food.per100g.carbs,
+                        fatPer100g = food.per100g.fat,
+                    ),
+                )
+                foodsAdded++
+            }
+        }
+
+        val knownLogKeys = foodLogDao.getAll()
+            .map { DiaryKey(it.epochDay, it.foodName, it.grams, it.loggedAtMillis) }
+            .toMutableSet()
+        var diaryAdded = 0
+        backup.diary.forEach { entry ->
+            if (knownLogKeys.add(DiaryKey(entry.epochDay, entry.foodName, entry.grams, entry.loggedAtMillis))) {
+                foodLogDao.insert(
+                    FoodLogEntity(
+                        epochDay = entry.epochDay,
+                        foodName = entry.foodName,
+                        grams = entry.grams,
+                        caloriesPer100g = entry.per100g.calories,
+                        proteinPer100g = entry.per100g.protein,
+                        carbsPer100g = entry.per100g.carbs,
+                        fatPer100g = entry.per100g.fat,
+                        loggedAtMillis = entry.loggedAtMillis,
+                    ),
+                )
+                diaryAdded++
+            }
+        }
+
+        val localFasts = fastDao.getAll()
+        val knownStarts = localFasts.map { it.startedAtMillis }.toMutableSet()
+        var hasActiveFast = localFasts.any { it.endedAtMillis == null }
+        var fastsAdded = 0
+        backup.fasts.forEach { fast ->
+            // Only one fast can run at a time, so an unfinished imported fast is dropped if one is already running.
+            val conflictsWithActive = fast.endedAtMillis == null && hasActiveFast
+            if (!conflictsWithActive && knownStarts.add(fast.startedAtMillis)) {
+                fastDao.insert(FastEntity(startedAtMillis = fast.startedAtMillis, endedAtMillis = fast.endedAtMillis, targetHours = fast.targetHours))
+                if (fast.endedAtMillis == null) hasActiveFast = true
+                fastsAdded++
+            }
+        }
+
+        backup.goals?.let { goalsStore.saveGoals(it) }
+        backup.selectedFastHours?.let { goalsStore.saveSelectedFastHours(it) }
+
+        return ImportSummary(foods = foodsAdded, diary = diaryAdded, fasts = fastsAdded)
+    }
+
+    private fun normalizeName(name: String): String = name.trim().lowercase()
+
+    private data class DiaryKey(val epochDay: Long, val foodName: String, val grams: Double, val loggedAtMillis: Long)
 
     private fun FoodEntity.toDomain() = Food(
         id = id,

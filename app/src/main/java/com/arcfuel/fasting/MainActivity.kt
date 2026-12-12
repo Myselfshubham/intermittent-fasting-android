@@ -12,16 +12,23 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -32,13 +39,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import com.arcfuel.fasting.ui.components.HudBackground
 import com.arcfuel.fasting.ui.screens.DiaryScreen
 import com.arcfuel.fasting.ui.screens.FastingScreen
 import com.arcfuel.fasting.ui.screens.FoodsScreen
+import com.arcfuel.fasting.ui.screens.SettingsScreen
 import com.arcfuel.fasting.ui.screens.SplashScreen
 import com.arcfuel.fasting.ui.theme.ArcCyan
 import com.arcfuel.fasting.ui.theme.ArcFuelTheme
@@ -70,6 +80,7 @@ private const val TAB_ANIMATION_MILLIS = 350
 @Composable
 private fun ArcFuelRoot() {
     var splashDone by rememberSaveable { mutableStateOf(false) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         HudBackground(modifier = Modifier.fillMaxSize())
@@ -87,17 +98,45 @@ private fun ArcFuelRoot() {
             modifier = Modifier.fillMaxSize(),
             enter = fadeIn(tween(600)) + slideInVertically(tween(600)) { it / 8 },
         ) {
-            ArcFuelScaffold()
+            ArcFuelScaffold(onOpenSettings = { showSettings = true })
+        }
+
+        AnimatedVisibility(
+            visible = showSettings,
+            modifier = Modifier.fillMaxSize(),
+            enter = fadeIn(tween(350)) + slideInVertically(tween(350)) { it / 6 },
+            exit = fadeOut(tween(250)) + slideOutVertically(tween(250)) { it / 6 },
+        ) {
+            SettingsScreen(onBack = { showSettings = false })
         }
     }
 }
 
 @Composable
-private fun ArcFuelScaffold() {
+private fun ArcFuelScaffold(onOpenSettings: () -> Unit) {
     var current by rememberSaveable { mutableStateOf(Destination.FAST) }
 
     Scaffold(
         containerColor = Color.Transparent,
+        topBar = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = current.label.uppercase(),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = ArcCyan,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = onOpenSettings) {
+                    Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = ArcCyan)
+                }
+            }
+        },
         bottomBar = {
             NavigationBar(containerColor = SpaceNavy) {
                 Destination.entries.forEach { destination ->
