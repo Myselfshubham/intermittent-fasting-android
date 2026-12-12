@@ -13,15 +13,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,10 +44,8 @@ import com.arcfuel.fasting.ui.theme.SpaceOutline
 import com.arcfuel.fasting.ui.theme.TextMuted
 import com.arcfuel.fasting.ui.theme.TextPrimary
 import java.time.Instant
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
-import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.flow.drop
@@ -139,9 +133,13 @@ fun FastTimesDialog(
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { pickingDate = true }) {
-                        Text("CHANGE DATE", style = MaterialTheme.typography.labelMedium, color = ArcCyan)
-                    }
+                    DayStepper(
+                        label = activeLocal.format(ChipDate),
+                        canGoForward = activeLocal.plusDays(1).toEpochMillis() <= now,
+                        onBack = { updateActive { it.minusDays(1) } },
+                        onForward = { updateActive { it.plusDays(1) } },
+                        onPick = { pickingDate = true },
+                    )
                     Spacer(Modifier.width(4.dp))
                     if (mode == FastTimesMode.END_RUNNING && field == TimeField.END && endMillis != null) {
                         TextButton(onClick = {
@@ -194,33 +192,14 @@ fun FastTimesDialog(
     )
 
     if (pickingDate) {
-        val selectable = remember {
-            object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long): Boolean =
-                    Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate() <= LocalDate.now()
-            }
-        }
-        val dateState = rememberDatePickerState(
-            initialSelectedDateMillis = activeLocal.toLocalDate().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-            selectableDates = selectable,
+        DayPickerDialog(
+            initialDay = activeLocal.toLocalDate(),
+            onConfirm = { day ->
+                updateActive { LocalDateTime.of(day, it.toLocalTime()) }
+                pickingDate = false
+            },
+            onDismiss = { pickingDate = false },
         )
-        DatePickerDialog(
-            onDismissRequest = { pickingDate = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    dateState.selectedDateMillis?.let { utcMillis ->
-                        val date = Instant.ofEpochMilli(utcMillis).atZone(ZoneOffset.UTC).toLocalDate()
-                        updateActive { LocalDateTime.of(date, it.toLocalTime()) }
-                    }
-                    pickingDate = false
-                }) { Text("SET DATE", color = ArcCyan) }
-            },
-            dismissButton = {
-                TextButton(onClick = { pickingDate = false }) { Text("CANCEL", color = TextMuted) }
-            },
-        ) {
-            DatePicker(state = dateState)
-        }
     }
 }
 

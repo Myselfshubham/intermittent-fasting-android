@@ -64,6 +64,8 @@ import com.arcfuel.fasting.domain.NutritionCalculator
 import com.arcfuel.fasting.domain.NutritionInputParser
 import com.arcfuel.fasting.ui.components.ArcReactorDial
 import com.arcfuel.fasting.ui.components.CountUpText
+import com.arcfuel.fasting.ui.components.DayPickerDialog
+import com.arcfuel.fasting.ui.components.DayStepper
 import com.arcfuel.fasting.ui.components.GradientButton
 import com.arcfuel.fasting.ui.components.HudCard
 import com.arcfuel.fasting.ui.components.HudSectionTitle
@@ -82,6 +84,9 @@ import com.arcfuel.fasting.ui.theme.SpaceOutline
 import com.arcfuel.fasting.ui.theme.TextMuted
 import com.arcfuel.fasting.ui.theme.TextPrimary
 import com.arcfuel.fasting.ui.theme.VibraniumGold
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 private val QUICK_GRAMS = listOf(50, 100, 150, 200)
 
@@ -93,6 +98,7 @@ fun DiaryScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showPicker by remember { mutableStateOf(false) }
     var showGoals by remember { mutableStateOf(false) }
+    var showDayPicker by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -103,11 +109,23 @@ fun DiaryScreen(
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text("FUEL LOG", style = MaterialTheme.typography.headlineMedium, color = ArcCyan)
-                    Text("TODAY // MACRO TRACKING", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                    Text("MACRO TRACKING", style = MaterialTheme.typography.labelSmall, color = TextMuted)
                 }
                 IconButton(onClick = { showGoals = true }) {
                     Icon(Icons.Filled.Tune, contentDescription = "Edit goals", tint = VibraniumGold)
                 }
+            }
+        }
+
+        item(key = "day") {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                DayStepper(
+                    label = dayTitle(state.day),
+                    canGoForward = state.day.isBefore(LocalDate.now()),
+                    onBack = { viewModel.shiftDay(-1) },
+                    onForward = { viewModel.shiftDay(1) },
+                    onPick = { showDayPicker = true },
+                )
             }
         }
 
@@ -122,7 +140,9 @@ fun DiaryScreen(
             )
         }
 
-        item(key = "logTitle") { HudSectionTitle("Today's log") }
+        item(key = "logTitle") {
+            HudSectionTitle(if (state.day == LocalDate.now()) "Today's log" else "Log · ${dayTitle(state.day)}")
+        }
 
         if (state.entries.isEmpty()) {
             item(key = "empty") {
@@ -152,6 +172,17 @@ fun DiaryScreen(
                 showPicker = false
                 onOpenFoods()
             },
+        )
+    }
+
+    if (showDayPicker) {
+        DayPickerDialog(
+            initialDay = state.day,
+            onConfirm = {
+                viewModel.selectDay(it)
+                showDayPicker = false
+            },
+            onDismiss = { showDayPicker = false },
         )
     }
 
@@ -217,7 +248,7 @@ private fun EmptyLog(hasFoods: Boolean, onLogFood: () -> Unit, onOpenFoods: () -
             Icon(Icons.Filled.Restaurant, contentDescription = null, tint = TextMuted)
             Spacer(Modifier.width(10.dp))
             Text(
-                if (hasFoods) "Nothing logged yet today. Pick a food and enter the grams."
+                if (hasFoods) "Nothing logged for this day yet. Pick a food and enter the grams."
                 else "Your food library is empty. Save a food once, then log it any time.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextMuted,
@@ -554,6 +585,17 @@ private fun hudFieldColors() = OutlinedTextFieldDefaults.colors(
     errorBorderColor = IronRed,
     errorLabelColor = IronRed,
 )
+
+private val DayTitleFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.getDefault())
+
+private fun dayTitle(day: LocalDate): String {
+    val today = LocalDate.now()
+    return when (day) {
+        today -> "Today"
+        today.minusDays(1) -> "Yesterday"
+        else -> day.format(DayTitleFormat)
+    }
+}
 
 private fun fraction(value: Double, goal: Double): Float =
     if (goal <= 0.0) 0f else (value / goal).toFloat().coerceIn(0f, 1f)
