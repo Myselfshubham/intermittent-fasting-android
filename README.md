@@ -1,17 +1,17 @@
-# Arc Fuel
+# Fasting
 
-**Intermittent fasting timer and calorie/macro tracker for Android, wrapped in an original Marvel-inspired HUD.**
+**Intermittent fasting timer and calorie/macro tracker for Android, with a frosted-glass look.**
 
-Arc Fuel is an unofficial fan-made app. It is not affiliated with or endorsed by Marvel. All artwork, icons and animations in this project are original.
+Fasting is an unofficial, independent app. It is not affiliated with or endorsed by any company. All code, icons and layouts in this project are original.
 
 [![Android build](https://github.com/Myselfshubham/intermittent-fasting-android/actions/workflows/android-build.yml/badge.svg)](https://github.com/Myselfshubham/intermittent-fasting-android/actions/workflows/android-build.yml)
-[![Latest release](https://img.shields.io/github/v/release/Myselfshubham/intermittent-fasting-android?label=latest%20build&color=29E3FF)](https://github.com/Myselfshubham/intermittent-fasting-android/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/Myselfshubham/intermittent-fasting-android?label=latest%20build&color=7EF0C4)](https://github.com/Myselfshubham/intermittent-fasting-android/releases/latest)
 
 ## Download
 
 <p align="center">
-  <a href="https://github.com/Myselfshubham/intermittent-fasting-android/releases/latest/download/ArcFuel-debug.apk">
-    <img src="https://img.shields.io/badge/Download%20APK-Arc%20Fuel-29E3FF?style=for-the-badge&logo=android&logoColor=white&labelColor=0F1729" alt="Download Arc Fuel APK" />
+  <a href="https://github.com/Myselfshubham/intermittent-fasting-android/releases/latest/download/Fasting-debug.apk">
+    <img src="https://img.shields.io/badge/Download%20APK-Fasting-7EF0C4?style=for-the-badge&logo=android&logoColor=white&labelColor=101A30" alt="Download Fasting APK" />
   </a>
 </p>
 
@@ -20,39 +20,39 @@ This link always points to the newest build from `main`, rebuilt automatically o
 **To install on your phone (Android 8.0 or newer):**
 
 1. Open the download link above on your phone. The APK downloads through your browser.
-2. Open the downloaded `ArcFuel-debug.apk` and tap **Install**. Android asks for permission only if your browser or file manager needs it for APK installs.
-3. Open Arc Fuel and allow **notifications** when asked. They power the fasting reminders.
+2. Open the downloaded `Fasting-debug.apk` and tap **Install**. Android asks for permission only if your browser or file manager needs it for APK installs.
+3. Open Fasting and allow **notifications** when asked. They power the fasting reminders.
 
-**Upgrading from an older build:** Android only installs an update over an app signed with the same key. Builds from before the stable signing key was added cannot be upgraded in place. Export a backup from Settings, uninstall Arc Fuel once, install the new APK, then import the backup. Every build after that installs over the previous one.
+**Upgrading from an older build:** Android only installs an update over an app signed with the same key. Builds from before the stable signing key was added cannot be upgraded in place. Export a backup from Settings, uninstall the old app once (it may be listed as Arc Fuel), install the new APK, then import the backup. Every build after that installs over the previous one.
 
 **Google Play Protect warning:** Play Protect shows a warning for any APK installed from outside the Play Store, because the developer is not a verified Play publisher. The app does not ask for install-from-unknown-sources permission and requests only internet access and notifications. If the warning appears, tap **More details**, then **Install anyway**. You can review the source code in this repository and build the APK yourself with the steps below.
 
-Arc Fuel only uses the internet for one thing: checking whether a newer build exists when you tap **Check for updates** in Settings. Your food, diary and fasting data never leave the device unless you export a backup file yourself.
+Fasting only uses the internet for one thing: checking whether a newer build exists when you tap **Check for updates** in Settings. Your food, diary and fasting data never leave the device unless you export a backup file yourself.
 
 ## Features
 
-- **Fast**: start an intermittent-fasting timer with presets (10, 12, 16, 18 and 20 hours) or a custom duration from 1 to 72 hours. A circular 24-hour ring is labelled every 3 hours and has a tick for each hour, with a coloured arc for each fasting stage. Reaching your goal triggers a burst animation. Fast history and stats are kept on the device.
-- **Reminders**: when a fast starts, Arc Fuel schedules a notification every 2 hours that shows the time left (for example "6h 0m left on your 16h fast"). When the goal is reached, a final notification tells you to stop fasting and eat. Ending or cancelling the fast cancels the remaining reminders. Android may delay reminders slightly to save battery, so they are approximate.
+- **Fast**: start an intermittent-fasting timer with presets (10, 12, 16, 18 and 20 hours) or a custom duration from 1 to 72 hours. A circular 24-hour ring shows the fasting stages as coloured bands, with a tick for each hour and labels every 3 hours. Progress sweeps around the ring, and reaching your goal triggers a burst animation. Fast history and stats are kept on the device.
+- **Reminders**: when a fast starts, Fasting schedules a notification every 2 hours that shows the time left (for example "6h 0m left on your 16h fast"). When the goal is reached, a final notification tells you to stop fasting and eat. Ending or cancelling the fast cancels the remaining reminders. Android may delay reminders slightly to save battery, so they are approximate.
 - **Streak**: a calendar ticks each day that had a finished fast longer than 10 hours. The day is counted by the local date the fast ended. The current streak can start from today or yesterday, and the best streak is shown beside it. The active fast is not counted until it ends.
 - **Foods**: save a food once with its calories, protein, carbs and fat per 100 g. If calories are left blank, they are estimated from the macros using 4/4/9 kcal per gram.
 - **Diary**: log a day by picking a saved food and entering grams. Calories and macros are calculated automatically from the saved per-100 g values. Daily goals are editable.
 - **Settings** (gear icon, top right):
-  - **Data vault**: export all foods, diary entries, fasts and goals to a JSON file, or import a file from a previous export. Duplicates are skipped, so importing the same file twice is safe.
+  - **Backup & restore**: export all foods, diary entries, fasts and goals to a JSON file, or import a file from a previous export. Duplicates are skipped, so importing the same file twice is safe.
   - **Updates**: check for a newer build and open its download in your browser. Android then installs it as usual.
 
 Each diary entry stores a snapshot of the food's per-100 g values, so editing or deleting a saved food does not change past logs.
 
 ## Look and feel
 
-- Space-black HUD palette with arc-reactor cyan, Iron Man red, vibranium gold and Captain America blue accents.
-- Typography: [Orbitron](https://fonts.google.com/specimen/Orbitron) for the HUD and [Bebas Neue](https://fonts.google.com/specimen/Bebas+Neue) for headings, both under the SIL Open Font License.
-- Launcher icon and splash logo: an original round shield (silver rim, red, white and blue rings, gold centre). It has no star and does not use any Marvel artwork.
+- Frosted-glass cards on a deep space gradient, with soft drifting glows in mint, cyan and violet.
+- Typography: [Manrope](https://fonts.google.com/specimen/Manrope) (SIL Open Font License), a clean geometric sans-serif used throughout the app.
+- Launcher icon: an original glass shield with a mint ring emblem. It uses no third-party artwork.
 - Splash backdrop: [The Earth seen from Apollo 17](https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg) by NASA and the Apollo 17 crew, public domain, from Wikimedia Commons. Downloaded unchanged at 1280 px and dimmed in the app.
-- Animations use springy presses, sweeping rings, spring-in streak ticks and fade-slide transitions.
+- Animations use springy presses, sweeping rings, spring-in streak ticks, a slow background drift, and slide, fade and scale transitions between tabs.
 
 ## Fasting stages
 
-The 24-hour ring is divided into five stages. Each stage starts at the hour shown.
+The 24-hour ring is divided into five stages. Each stage starts at the hour shown. Stages you have not reached yet are dimmed.
 
 | Stage | Hours | What is happening (approximate) |
 | --- | --- | --- |
@@ -63,7 +63,6 @@ The 24-hour ring is divided into five stages. Each stage starts at the hour show
 | Autophagy | 24 h+ | Cell recycling is thought to rise. Timing is an estimate. |
 
 These bands follow a commonly cited timeline. Individual timings vary.
-
 
 ## Requirements
 
@@ -91,7 +90,7 @@ The workflow in [android-build.yml](.github/workflows/android-build.yml) runs on
 | Trigger | What happens |
 | --- | --- |
 | Push to any branch | Runs unit tests, builds the debug APK and uploads it as a workflow artifact (kept 14 days) |
-| Push to `main` | Also replaces the [`latest` release](https://github.com/Myselfshubham/intermittent-fasting-android/releases/latest) with the new APK and a `version.json` manifest, which the download button and the in-app updater use |
+| Push to `main` | Also replaces the [`latest` release](https://github.com/Myselfshubham/intermittent-fasting-android/releases/latest) with the new `Fasting-debug.apk` and a `version.json` manifest, which the download button and the in-app updater use |
 
 Each build gets `versionCode` = the GitHub run number, so every new build is newer than the last one. The release is recreated on every `main` build, so the download link never changes and always serves the newest APK.
 
@@ -122,7 +121,7 @@ Android only installs an update over an app signed with the same key. Without a 
 
 4. Run the workflow again. Builds from then on are signed with the same key.
 
-Builds made before this key existed were signed by a different key. Export a backup from Settings, uninstall Arc Fuel once, install the new APK, and import the backup.
+Builds made before this key existed were signed by a different key. Export a backup from Settings, uninstall the old app once, install the new APK, and import the backup.
 
 ## Updates in the app
 
@@ -135,6 +134,7 @@ Builds made before this key existed were signed by a different key. Export a bac
 - Kotlin 2.0, Jetpack Compose with Material 3
 - Room 2.6 for foods and diary entries, DataStore for goals and settings
 - Lifecycle ViewModels, Kotlin coroutines and Flow
+- WorkManager for fasting reminders
 - Gradle 8.9, Android Gradle Plugin 8.7, KSP, min SDK 26 (Android 8.0), target SDK 35
 
 ## Project layout
@@ -143,7 +143,7 @@ Builds made before this key existed were signed by a different key. Export a bac
 - `data/`: Room database for foods and diary entries, DataStore for settings and goals, and the JSON backup codec
 - `notifications/`: WorkManager jobs and the notification channel for fasting reminders
 - `update/`: update manifest parsing and the browser download link (no in-app installer)
-- `ui/`: Jetpack Compose screens, view models, reusable HUD components and theme
+- `ui/`: Jetpack Compose screens, view models, reusable glass components and theme
 
 ## Fasting stage disclaimer
 

@@ -8,6 +8,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideInHorizontally
@@ -163,7 +164,8 @@ private fun ArcFuelScaffold(onOpenSettings: () -> Unit) {
             transitionSpec = {
                 val direction = if (targetState.ordinal > initialState.ordinal) 1 else -1
                 (slideInHorizontally(tween(TAB_ANIMATION_MILLIS)) { fullWidth -> direction * fullWidth / 4 } +
-                    fadeIn(tween(TAB_ANIMATION_MILLIS))) togetherWith
+                    fadeIn(tween(TAB_ANIMATION_MILLIS)) +
+                    scaleIn(tween(TAB_ANIMATION_MILLIS), initialScale = 0.96f)) togetherWith
                     (slideOutHorizontally(tween(TAB_ANIMATION_MILLIS)) { fullWidth -> -direction * fullWidth / 4 } +
                         fadeOut(tween(TAB_ANIMATION_MILLIS / 2)))
             },

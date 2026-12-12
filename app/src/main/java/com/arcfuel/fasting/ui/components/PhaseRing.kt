@@ -32,12 +32,16 @@ import com.arcfuel.fasting.ui.theme.HulkGreen
 import com.arcfuel.fasting.ui.theme.IronRed
 import com.arcfuel.fasting.ui.theme.SpaceOutline
 import com.arcfuel.fasting.ui.theme.TextMuted
+import com.arcfuel.fasting.ui.theme.TextPrimary
 import com.arcfuel.fasting.ui.theme.ThorSilver
 import com.arcfuel.fasting.ui.theme.VibraniumGold
 import kotlin.math.cos
 import kotlin.math.sin
 
 private const val CLOCK_HOURS = 24.0
+
+// Layout is authored for a 280 dp ring and scaled to the requested size.
+private const val DESIGN_UNITS = 280f
 
 fun FastingStage.accent(): Color = when (this) {
     FastingStage.FED -> ThorSilver
@@ -48,9 +52,9 @@ fun FastingStage.accent(): Color = when (this) {
 }
 
 /**
- * A 24-hour clock ring. Each fasting phase is painted as its own coloured band, the lit
- * arc shows how far into the day the fast has got, and a white tick marks the goal.
- * Past 24 hours the whole ring lights up and pulses green for autophagy.
+ * A 24-hour clock. The outer band shows each fasting stage as its own segment (dimmed until
+ * reached), hourly ticks cross the band, and the inner track fills with the elapsed time.
+ * Past 24 hours the ring lights up and pulses green for autophagy.
  */
 @Composable
 fun PhaseRing(
@@ -79,67 +83,42 @@ fun PhaseRing(
 
     Box(modifier = modifier.size(ringSize), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.size(ringSize)) {
-            val stroke = 12.dp.toPx()
-            val inset = stroke + 16.dp.toPx()
-            val arcSize = Size(this.size.width - inset * 2, this.size.height - inset * 2)
-            val topLeft = Offset(inset, inset)
-            val radius = arcSize.width / 2f
+            val unit = size.minDimension / DESIGN_UNITS
+            fun u(value: Float): Float = value * unit
             val center = this.center
+            fun topLeftFor(radius: Float) = Offset(center.x - radius, center.y - radius)
+            fun sizeFor(radius: Float) = Size(radius * 2f, radius * 2f)
 
-            for (hour in 0 until CLOCK_HOURS.toInt()) {
-                val major = hour % 6 == 0
-                val outer = radius + stroke / 2f + 4.dp.toPx()
-                val length = if (major) 10.dp.toPx() else 5.dp.toPx()
-                val angle = clockAngle(hour / CLOCK_HOURS.toFloat())
-                drawLine(
-                    color = TextMuted.copy(alpha = if (major) 0.8f else 0.35f),
-                    start = pointOnRing(center, outer, angle),
-                    end = pointOnRing(center, outer + length, angle),
-                    strokeWidth = 1.5.dp.toPx(),
-                )
-            }
+            val trackRadius = u(92f)
+            val trackStroke = u(12f)
+            val bandRadius = u(124f)
+            val bandStroke = u(9f)
 
-            // Hour labels sit inside the band so they never collide with the outer hourly ticks.
-            val labelPaint = Paint().apply {
-                isAntiAlias = true
-                textAlign = Paint.Align.CENTER
-                textSize = 10.dp.toPx()
-                color = TextMuted.copy(alpha = 0.9f).toArgb()
-            }
-            val labelRadius = radius - stroke - 10.dp.toPx()
-            for (hour in 0 until CLOCK_HOURS.toInt() step 3) {
-                val point = pointOnRing(center, labelRadius, clockAngle(hour / CLOCK_HOURS.toFloat()))
-                drawContext.canvas.nativeCanvas.drawText(
-                    hour.toString(),
-                    point.x,
-                    point.y + labelPaint.textSize / 3f,
-                    labelPaint,
-                )
-            }
-
-            // Angle 0 must sit at 12 o'clock, so the phase brushes and arcs are drawn in a frame rotated -90 degrees.
+            // Angle 0 must sit at 12 o'clock, so arcs are drawn in a frame rotated -90 degrees.
             rotate(degrees = -90f, pivot = center) {
                 drawArc(
-                    color = SpaceOutline.copy(alpha = 0.4f),
+                    color = SpaceOutline.copy(alpha = 0.45f),
                     startAngle = 0f,
                     sweepAngle = 360f,
                     useCenter = false,
-                    topLeft = topLeft,
-                    size = arcSize,
-                    style = Stroke(width = stroke),
+                    topLeft = topLeftFor(trackRadius),
+                    size = sizeFor(trackRadius),
+                    style = Stroke(width = trackStroke),
                 )
+
+                val bandGap = 2.5f
                 FastingStage.entries.forEachIndexed { index, stage ->
-                    val start = stage.startHour / CLOCK_HOURS
-                    val end = FastingStage.entries.getOrNull(index + 1)?.let { it.startHour / CLOCK_HOURS } ?: 1.0
-                    if (end > start) {
+                    val start = stage.startHour
+                    if (start < CLOCK_HOURS) {
+                        val end = FastingStage.entries.getOrNull(index + 1)?.startHour ?: CLOCK_HOURS
                         drawArc(
-                            color = stage.accent().copy(alpha = 0.3f),
-                            startAngle = (360.0 * start).toFloat(),
-                            sweepAngle = (360.0 * (end - start)).toFloat(),
+                            color = stage.accent().copy(alpha = if (elapsedHours >= start) 1f else 0.25f),
+                            startAngle = (360.0 * start / CLOCK_HOURS).toFloat() + bandGap / 2f,
+                            sweepAngle = (360.0 * (end - start) / CLOCK_HOURS).toFloat() - bandGap,
                             useCenter = false,
-                            topLeft = topLeft,
-                            size = arcSize,
-                            style = Stroke(width = stroke),
+                            topLeft = topLeftFor(bandRadius),
+                            size = sizeFor(bandRadius),
+                            style = Stroke(width = bandStroke),
                         )
                     }
                 }
@@ -152,49 +131,78 @@ fun PhaseRing(
                         startAngle = 0f,
                         sweepAngle = sweep,
                         useCenter = false,
-                        topLeft = topLeft,
-                        size = arcSize,
+                        topLeft = topLeftFor(trackRadius),
+                        size = sizeFor(trackRadius),
                         alpha = 0.25f + 0.2f * pulse,
-                        style = Stroke(width = stroke * 2.2f, cap = StrokeCap.Round),
+                        style = Stroke(width = trackStroke * 2.2f, cap = StrokeCap.Round),
                     )
                     drawArc(
                         brush = phaseBrush,
                         startAngle = 0f,
                         sweepAngle = sweep,
                         useCenter = false,
-                        topLeft = topLeft,
-                        size = arcSize,
-                        style = Stroke(width = stroke, cap = StrokeCap.Round),
+                        topLeft = topLeftFor(trackRadius),
+                        size = sizeFor(trackRadius),
+                        style = Stroke(width = trackStroke, cap = StrokeCap.Round),
                     )
                 }
+            }
+
+            for (hour in 0 until CLOCK_HOURS.toInt()) {
+                val major = hour % 3 == 0
+                val reach = if (major) u(4f) else u(2f)
+                val angle = clockAngle(hour / CLOCK_HOURS.toFloat())
+                drawLine(
+                    color = TextPrimary.copy(alpha = if (major) 0.85f else 0.4f),
+                    start = pointOnRing(center, bandRadius - bandStroke / 2f - reach, angle),
+                    end = pointOnRing(center, bandRadius + bandStroke / 2f + reach, angle),
+                    strokeWidth = if (major) u(1.6f) else u(1f),
+                )
+            }
+
+            val labelPaint = Paint().apply {
+                isAntiAlias = true
+                textAlign = Paint.Align.CENTER
+                textSize = u(10f)
+                color = TextMuted.copy(alpha = 0.95f).toArgb()
+            }
+            for (hour in 0 until CLOCK_HOURS.toInt() step 3) {
+                val point = pointOnRing(center, u(74f), clockAngle(hour / CLOCK_HOURS.toFloat()))
+                drawContext.canvas.nativeCanvas.drawText(
+                    hour.toString(),
+                    point.x,
+                    point.y + labelPaint.textSize / 3f,
+                    labelPaint,
+                )
             }
 
             val goalAngle = clockAngle((goalHours % CLOCK_HOURS.toInt()) / CLOCK_HOURS.toFloat())
             drawLine(
                 color = Color.White,
-                start = pointOnRing(center, radius - stroke, goalAngle),
-                end = pointOnRing(center, radius + stroke, goalAngle),
-                strokeWidth = 3.dp.toPx(),
+                start = pointOnRing(center, u(82f), goalAngle),
+                end = pointOnRing(center, u(102f), goalAngle),
+                strokeWidth = u(3f),
                 cap = StrokeCap.Round,
             )
 
             if (elapsedHours >= CLOCK_HOURS) {
                 drawCircle(
                     color = HulkGreen.copy(alpha = 0.15f + 0.35f * pulse),
-                    radius = radius,
+                    radius = trackRadius,
                     center = center,
-                    style = Stroke(width = stroke * 0.6f),
+                    style = Stroke(width = trackStroke * 1.4f),
                 )
             } else if (lit > 0f) {
+                val knob = pointOnRing(center, trackRadius, clockAngle(lit))
                 drawCircle(
-                    color = currentStage.accent().copy(alpha = 0.3f + 0.4f * pulse),
-                    radius = stroke * 1.2f,
-                    center = pointOnRing(center, radius, clockAngle(lit)),
+                    color = FastingStage.forElapsedHours(elapsedHours).accent().copy(alpha = 0.3f + 0.4f * pulse),
+                    radius = trackStroke * 1.2f,
+                    center = knob,
                 )
                 drawCircle(
                     color = Color.White,
-                    radius = stroke * 0.5f,
-                    center = pointOnRing(center, radius, clockAngle(lit)),
+                    radius = trackStroke * 0.5f,
+                    center = knob,
                 )
             }
         }

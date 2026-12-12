@@ -110,12 +110,12 @@ fun SplashScreen(onFinished: () -> Unit) {
                 }
                 Image(
                     painter = painterResource(R.drawable.ic_launcher_foreground),
-                    contentDescription = "Arc Fuel shield logo",
+                    contentDescription = "Fasting logo",
                     modifier = Modifier.size(130.dp),
                 )
             }
-            Text("ARC FUEL", style = MaterialTheme.typography.headlineLarge, color = ArcCyan)
-            Text("POWERING UP", style = MaterialTheme.typography.labelMedium, color = TextMuted)
+            Text("Fasting", style = MaterialTheme.typography.displaySmall, color = ArcCyan)
+            Text("INTERMITTENT FASTING TRACKER", style = MaterialTheme.typography.labelMedium, color = TextMuted)
         }
     }
 }

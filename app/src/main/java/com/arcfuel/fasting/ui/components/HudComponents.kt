@@ -69,22 +69,27 @@ import kotlin.math.sin
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
-/** Glass-style panel with a glowing gradient border in the given accent color. */
+/** Frosted-glass panel with a soft accent-tinted border. */
 @Composable
 fun HudCard(
     modifier: Modifier = Modifier,
     accent: Color = ArcCyan,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(24.dp)
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(SpaceNavy.copy(alpha = 0.92f))
+            .background(SpaceNavy.copy(alpha = 0.55f))
+            .background(
+                Brush.linearGradient(listOf(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.03f))),
+            )
             .border(
                 width = 1.dp,
-                brush = Brush.linearGradient(listOf(accent.copy(alpha = 0.9f), accent.copy(alpha = 0.08f))),
+                brush = Brush.linearGradient(
+                    listOf(accent.copy(alpha = 0.6f), Color.White.copy(alpha = 0.10f), accent.copy(alpha = 0.22f)),
+                ),
                 shape = shape,
             )
             .padding(18.dp),
@@ -329,12 +334,20 @@ fun StageTimeline(
                         .background(segmentColor.copy(alpha = segmentAlpha)),
                 )
                 Text(
-                    text = stage.title.uppercase(),
+                    text = stage.title,
                     style = MaterialTheme.typography.labelSmall,
                     color = if (reached) segmentColor else TextMuted,
                     modifier = Modifier.padding(top = 6.dp),
                     textAlign = TextAlign.Center,
-                    fontWeight = if (isCurrent) FontWeight.Black else FontWeight.Medium,
+                    maxLines = 2,
+                    fontWeight = if (isCurrent) FontWeight.ExtraBold else FontWeight.Medium,
+                )
+                Text(
+                    text = stage.rangeLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextMuted,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
                 )
             }
         }

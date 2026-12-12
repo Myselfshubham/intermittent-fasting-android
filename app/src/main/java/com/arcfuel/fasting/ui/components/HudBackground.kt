@@ -10,46 +10,45 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
 import com.arcfuel.fasting.ui.theme.ArcCyan
+import com.arcfuel.fasting.ui.theme.FatColor
+import com.arcfuel.fasting.ui.theme.HulkGreen
 import com.arcfuel.fasting.ui.theme.SpaceBlack
 import com.arcfuel.fasting.ui.theme.SpaceNavy
-import kotlin.random.Random
+import kotlin.math.cos
+import kotlin.math.sin
 
-/** Full-screen starfield with twinkling stars and a faint cyan glow behind the content. */
+/** Full-screen glass backdrop: a deep gradient with three slowly drifting colour glows. */
 @Composable
 fun HudBackground(modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "starfield")
-    val twinkle by transition.animateFloat(
+    val transition = rememberInfiniteTransition(label = "glassDrift")
+    val drift by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Reverse),
-        label = "twinkle",
+        animationSpec = infiniteRepeatable(tween(14000, easing = LinearEasing), RepeatMode.Reverse),
+        label = "glassDriftValue",
     )
-    val stars = remember {
-        val random = Random(42)
-        List(70) { Triple(random.nextFloat(), random.nextFloat(), random.nextFloat()) }
-    }
+    val angle = drift * 2f * Math.PI.toFloat()
+
     Canvas(modifier = modifier.fillMaxSize()) {
         drawRect(Brush.verticalGradient(listOf(SpaceBlack, SpaceNavy, SpaceBlack)))
-        drawRect(
-            Brush.radialGradient(
-                colors = listOf(ArcCyan.copy(alpha = 0.14f), Color.Transparent),
-                center = Offset(size.width * 0.5f, size.height * 0.12f),
-                radius = size.minDimension * 0.7f,
-            ),
+
+        val blobs = listOf(
+            Triple(ArcCyan, 0.22f, Offset(0.25f + 0.08f * cos(angle), 0.18f + 0.05f * sin(angle))),
+            Triple(FatColor, 0.16f, Offset(0.85f + 0.06f * sin(angle), 0.55f + 0.07f * cos(angle))),
+            Triple(HulkGreen, 0.12f, Offset(0.35f + 0.07f * cos(angle + 2f), 0.90f + 0.04f * sin(angle))),
         )
-        stars.forEachIndexed { index, (x, y, brightness) ->
-            val phase = if (index % 2 == 0) twinkle else 1f - twinkle
-            drawCircle(
-                color = ArcCyan.copy(alpha = 0.15f + 0.6f * phase * brightness),
-                radius = (0.8f + brightness * 1.6f).dp.toPx(),
-                center = Offset(x * size.width, y * size.height),
+        blobs.forEach { (color, alpha, anchor) ->
+            drawRect(
+                Brush.radialGradient(
+                    colors = listOf(color.copy(alpha = alpha), Color.Transparent),
+                    center = Offset(size.width * anchor.x, size.height * anchor.y),
+                    radius = size.minDimension * 0.6f,
+                ),
             )
         }
     }

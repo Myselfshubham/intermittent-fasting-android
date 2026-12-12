@@ -2,24 +2,24 @@ package com.arcfuel.fasting.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Deep "hangar" backgrounds, one step lighter for panels.
-val SpaceBlack = Color(0xFF04060C)
-val SpaceNavy = Color(0xFF0C1424)
-val SpaceSurfaceHigh = Color(0xFF16223B)
-val SpaceOutline = Color(0xFF2C3F66)
+// Glass palette. Names are kept from the earlier theme so call sites stay unchanged.
+val SpaceBlack = Color(0xFF070B16)
+val SpaceNavy = Color(0xFF0F1729)
+val SpaceSurfaceHigh = Color(0xFF1B2640)
+val SpaceOutline = Color(0xFF3A4A6B)
 
-// Arc reactor blue, Iron Man red and gold, Captain America blue, Thor silver.
-val ArcCyan = Color(0xFF2BE2FF)
-val IronRed = Color(0xFFE0262E)
-val VibraniumGold = Color(0xFFFFB92E)
-val CaptainBlue = Color(0xFF1F4FD6)
-val HulkGreen = Color(0xFF3DDC84)
-val ThorSilver = Color(0xFFC7D3E8)
+// Ice blue, frosted rose, soft lilac, mint and pearl.
+val ArcCyan = Color(0xFF8FD8FF)
+val IronRed = Color(0xFFFF8FA3)
+val VibraniumGold = Color(0xFFF7D98B)
+val CaptainBlue = Color(0xFF6C8CFF)
+val HulkGreen = Color(0xFF7EF0C4)
+val ThorSilver = Color(0xFFD9E2F2)
 
-val TextPrimary = Color(0xFFF1F5FF)
-val TextMuted = Color(0xFF8D9CBB)
+val TextPrimary = Color(0xFFF4F7FF)
+val TextMuted = Color(0xFF9AA8C4)
 
-val ProteinColor = Color(0xFFFF4D6D)
-val CarbsColor = Color(0xFF29E3FF)
-val FatColor = Color(0xFF9B8CFF)
+val ProteinColor = Color(0xFFFF8FA3)
+val CarbsColor = Color(0xFF8FD8FF)
+val FatColor = Color(0xFFC3B6FF)
 val CaloriesColor = VibraniumGold

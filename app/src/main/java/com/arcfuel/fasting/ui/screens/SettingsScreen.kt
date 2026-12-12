@@ -84,7 +84,7 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = viewModel(
             }
 
             HudCard(accent = ArcCyan) {
-                HudSectionTitle("DATA VAULT")
+                HudSectionTitle("BACKUP & RESTORE")
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "Save your foods, diary and fasts to one file, or restore them from a backup. " +
@@ -95,7 +95,7 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = viewModel(
                 Spacer(Modifier.height(14.dp))
                 GradientButton(
                     text = "EXPORT BACKUP",
-                    onClick = { exportLauncher.launch("arcfuel-backup-${LocalDate.now()}.json") },
+                    onClick = { exportLauncher.launch("fasting-backup-${LocalDate.now()}.json") },
                     modifier = Modifier.fillMaxWidth(),
                     colors = listOf(ArcCyan, CaptainBlue),
                 )
@@ -129,10 +129,10 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = viewModel(
                 Spacer(Modifier.height(8.dp))
                 AnimatedContent(targetState = updateState, label = "updateStatus") { state ->
                     when (state) {
-                        UpdateState.Idle -> UpdateText("Check GitHub for a newer build of Arc Fuel.")
-                        UpdateState.Checking -> UpdateText("Scanning the armory for a new build...")
+                        UpdateState.Idle -> UpdateText("Check for a newer build of Fasting.")
+                        UpdateState.Checking -> UpdateText("Checking for a newer build...")
                         is UpdateState.UpToDate -> UpdateText("You are on the latest build (${state.versionName}).")
-                        is UpdateState.Available -> UpdateText("Version ${state.info.versionName} is ready. Opens the APK download in your browser.")
+                        is UpdateState.Available -> UpdateText("Version ${state.info.versionName} is available.")
                         is UpdateState.Failed -> Text(
                             state.message,
                             style = MaterialTheme.typography.bodyMedium,
@@ -162,9 +162,9 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = viewModel(
                 HudSectionTitle("ABOUT", color = VibraniumGold)
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Arc Fuel is an independent fan project inspired by the Avengers. It is not made by, " +
-                        "affiliated with, or endorsed by Marvel Entertainment. The shield, colours and " +
-                        "animations are original artwork. The fonts are licensed under the SIL Open Font License.",
+                    "Fasting is an intermittent fasting tracker with a food log, macro tracker and fasting " +
+                        "reminders. The shield, colours and glass theme are original artwork, and the Manrope " +
+                        "font is licensed under the SIL Open Font License.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextMuted,
                 )

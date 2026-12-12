@@ -69,7 +69,7 @@ object BackupCodec {
     /** Throws [IllegalArgumentException] or [org.json.JSONException] when the file is not a valid backup. */
     fun decode(text: String): ArcBackup {
         val root = JSONObject(text)
-        require(root.optString("format") == FORMAT) { "This file is not an Arc Fuel backup." }
+        require(root.optString("format") == FORMAT) { "This file is not a Fasting backup." }
         val version = root.getInt("version")
         require(version in 1..VERSION) { "Backup version $version is not supported by this app." }
 

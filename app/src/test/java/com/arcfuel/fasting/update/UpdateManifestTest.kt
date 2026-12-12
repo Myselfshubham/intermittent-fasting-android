@@ -12,7 +12,7 @@ class UpdateManifestTest {
     fun `parses a valid manifest and detects a newer build`() {
         val info = UpdateManifest.parse(
             """{"versionCode": 7, "versionName": "1.1.7",
-                "apkUrl": "https://github.com/x/y/releases/latest/download/ArcFuel-debug.apk"}""",
+                "apkUrl": "https://github.com/x/y/releases/latest/download/Fasting-debug.apk"}""",
         )
 
         assertEquals(7L, info.versionCode)

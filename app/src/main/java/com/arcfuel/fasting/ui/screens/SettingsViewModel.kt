@@ -60,7 +60,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 } else {
                     "Imported ${summary.foods} foods, ${summary.diary} diary entries and ${summary.fasts} fasts."
                 }
-            }.getOrElse { "Import failed: ${it.message ?: "this is not a valid Arc Fuel backup"}" }
+            }.getOrElse { "Import failed: ${it.message ?: "this is not a valid Fasting backup"}" }
         }
     }
 

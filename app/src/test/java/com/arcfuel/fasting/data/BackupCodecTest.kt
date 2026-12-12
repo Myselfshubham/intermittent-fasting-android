@@ -38,7 +38,7 @@ class BackupCodecTest {
     }
 
     @Test
-    fun `rejects files that are not arc fuel backups or come from a newer version`() {
+    fun `rejects files that are not Fasting backups or come from a newer version`() {
         assertThrows(IllegalArgumentException::class.java) {
             BackupCodec.decode("""{"foods":[]}""")
         }
