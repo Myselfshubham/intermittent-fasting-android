@@ -8,7 +8,6 @@ import com.arcfuel.fasting.ArcFuelApplication
 import com.arcfuel.fasting.data.BackupCodec
 import com.arcfuel.fasting.update.UpdateInfo
 import com.arcfuel.fasting.update.UpdateService
-import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,8 +19,6 @@ sealed interface UpdateState {
     data object Checking : UpdateState
     data class UpToDate(val versionName: String) : UpdateState
     data class Available(val info: UpdateInfo) : UpdateState
-    data class Downloading(val info: UpdateInfo, val progress: Float) : UpdateState
-    data class ReadyToInstall(val info: UpdateInfo, val apk: File) : UpdateState
     data class Failed(val message: String) : UpdateState
 }
 
@@ -80,28 +77,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun downloadUpdate() {
+    fun openUpdatePage() {
         val info = (_updateState.value as? UpdateState.Available)?.info ?: return
-        _updateState.value = UpdateState.Downloading(info, 0f)
-        viewModelScope.launch {
-            _updateState.value = runCatching {
-                UpdateService.download(getApplication(), info) { progress ->
-                    _updateState.value = UpdateState.Downloading(info, progress)
-                }
-            }.map { apk -> UpdateState.ReadyToInstall(info, apk) }
-                .getOrElse { UpdateState.Failed("Download failed. ${it.message ?: ""}".trim()) }
-        }
-    }
-
-    /** Returns false when the user first has to allow installs from this app; the settings page is opened for them. */
-    fun installUpdate(): Boolean {
-        val ready = _updateState.value as? UpdateState.ReadyToInstall ?: return false
-        val app = getApplication<Application>()
-        if (!UpdateService.canInstallPackages(app)) {
-            UpdateService.openUnknownSourcesSettings(app)
-            return false
-        }
-        UpdateService.install(app, ready.apk)
-        return true
+        UpdateService.openDownloadPage(getApplication(), info)
     }
 }

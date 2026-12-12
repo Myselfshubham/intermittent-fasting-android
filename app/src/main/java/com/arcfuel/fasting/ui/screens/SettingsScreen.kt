@@ -26,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,12 +44,10 @@ import com.arcfuel.fasting.ui.theme.CaptainBlue
 import com.arcfuel.fasting.ui.theme.HulkGreen
 import com.arcfuel.fasting.ui.theme.IronRed
 import com.arcfuel.fasting.ui.theme.SpaceBlack
-import com.arcfuel.fasting.ui.theme.SpaceSurfaceHigh
 import com.arcfuel.fasting.ui.theme.TextMuted
 import com.arcfuel.fasting.ui.theme.TextPrimary
 import com.arcfuel.fasting.ui.theme.VibraniumGold
 import java.time.LocalDate
-import kotlin.math.roundToInt
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = viewModel()) {
@@ -135,20 +132,7 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = viewModel(
                         UpdateState.Idle -> UpdateText("Check GitHub for a newer build of Arc Fuel.")
                         UpdateState.Checking -> UpdateText("Scanning the armory for a new build...")
                         is UpdateState.UpToDate -> UpdateText("You are on the latest build (${state.versionName}).")
-                        is UpdateState.Available -> UpdateText("Version ${state.info.versionName} is ready to download.")
-                        is UpdateState.Downloading -> Column {
-                            LinearProgressIndicator(
-                                progress = { state.progress },
-                                modifier = Modifier.fillMaxWidth(),
-                                color = HulkGreen,
-                                trackColor = SpaceSurfaceHigh,
-                            )
-                            Spacer(Modifier.height(6.dp))
-                            UpdateText("Downloading ${(state.progress * 100).roundToInt()}%")
-                        }
-                        is UpdateState.ReadyToInstall -> UpdateText(
-                            "Download complete. If Android asks, allow installs from Arc Fuel, then tap install again.",
-                        )
+                        is UpdateState.Available -> UpdateText("Version ${state.info.versionName} is ready. Opens the APK download in your browser.")
                         is UpdateState.Failed -> Text(
                             state.message,
                             style = MaterialTheme.typography.bodyMedium,
@@ -160,17 +144,10 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = viewModel(
                 when (updateState) {
                     is UpdateState.Available -> GradientButton(
                         text = "DOWNLOAD UPDATE",
-                        onClick = viewModel::downloadUpdate,
+                        onClick = viewModel::openUpdatePage,
                         modifier = Modifier.fillMaxWidth(),
                         colors = listOf(HulkGreen, ArcCyan),
                     )
-                    is UpdateState.ReadyToInstall -> GradientButton(
-                        text = "INSTALL NOW",
-                        onClick = { viewModel.installUpdate() },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = listOf(HulkGreen, ArcCyan),
-                    )
-                    is UpdateState.Downloading -> Unit
                     else -> GradientButton(
                         text = "CHECK FOR UPDATES",
                         onClick = viewModel::checkForUpdates,

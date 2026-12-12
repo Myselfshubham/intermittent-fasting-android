@@ -88,9 +88,8 @@ class ArcRepository(
     fun observeActiveFast(): Flow<FastSession?> =
         fastDao.observeActive().map { it?.toDomain() }
 
-    suspend fun startFast(targetHours: Int, nowMillis: Long) {
+    suspend fun startFast(targetHours: Int, nowMillis: Long): Long =
         fastDao.insert(FastEntity(startedAtMillis = nowMillis, endedAtMillis = null, targetHours = targetHours))
-    }
 
     suspend fun endFast(sessionId: Long, nowMillis: Long) = fastDao.markEnded(sessionId, nowMillis)
 

@@ -17,23 +17,28 @@ Arc Fuel is an unofficial fan-made app. It is not affiliated with or endorsed by
 
 This link always points to the newest build from `main`, rebuilt automatically on every commit. Older builds are listed on the [releases page](https://github.com/Myselfshubham/intermittent-fasting-android/releases).
 
-**To install on your phone:**
+**To install on your phone (Android 8.0 or newer):**
 
-1. Open the download link above on your Android phone (Android 8.0 or newer).
-2. When prompted, allow installs from this source (your browser or file manager).
-3. Open `ArcFuel-debug.apk` and tap **Install**.
+1. Open the download link above on your phone. The APK downloads through your browser.
+2. Open the downloaded `ArcFuel-debug.apk` and tap **Install**. Android asks for permission only if your browser or file manager needs it for APK installs.
+3. Open Arc Fuel and allow **notifications** when asked. They power the fasting reminders.
+
+**Upgrading from an older build:** Android only installs an update over an app signed with the same key. Builds from before the stable signing key was added cannot be upgraded in place. Export a backup from Settings, uninstall Arc Fuel once, install the new APK, then import the backup. Every build after that installs over the previous one.
+
+**Google Play Protect warning:** Play Protect shows a warning for any APK installed from outside the Play Store, because the developer is not a verified Play publisher. The app does not ask for install-from-unknown-sources permission and requests only internet access and notifications. If the warning appears, tap **More details**, then **Install anyway**. You can review the source code in this repository and build the APK yourself with the steps below.
 
 Arc Fuel only uses the internet for one thing: checking whether a newer build exists when you tap **Check for updates** in Settings. Your food, diary and fasting data never leave the device unless you export a backup file yourself.
 
 ## Features
 
 - **Fast**: start an intermittent-fasting timer with presets (10, 12, 16, 18 and 20 hours) or a custom duration from 1 to 72 hours. A circular 24-hour ring is labelled every 3 hours and has a tick for each hour, with a coloured arc for each fasting stage. Reaching your goal triggers a burst animation. Fast history and stats are kept on the device.
+- **Reminders**: when a fast starts, Arc Fuel schedules a notification every 2 hours that shows the time left (for example "6h 0m left on your 16h fast"). When the goal is reached, a final notification tells you to stop fasting and eat. Ending or cancelling the fast cancels the remaining reminders. Android may delay reminders slightly to save battery, so they are approximate.
 - **Streak**: a calendar ticks each day that had a finished fast longer than 10 hours. The day is counted by the local date the fast ended. The current streak can start from today or yesterday, and the best streak is shown beside it. The active fast is not counted until it ends.
 - **Foods**: save a food once with its calories, protein, carbs and fat per 100 g. If calories are left blank, they are estimated from the macros using 4/4/9 kcal per gram.
 - **Diary**: log a day by picking a saved food and entering grams. Calories and macros are calculated automatically from the saved per-100 g values. Daily goals are editable.
 - **Settings** (gear icon, top right):
   - **Data vault**: export all foods, diary entries, fasts and goals to a JSON file, or import a file from a previous export. Duplicates are skipped, so importing the same file twice is safe.
-  - **Updates**: check for a newer build, download it inside the app and install it.
+  - **Updates**: check for a newer build and open its download in your browser. Android then installs it as usual.
 
 Each diary entry stores a snapshot of the food's per-100 g values, so editing or deleting a saved food does not change past logs.
 
@@ -77,7 +82,7 @@ These bands follow a commonly cited timeline. Individual timings vary.
 .\gradlew.bat assembleDebug       # debug APK: app\build\outputs\apk\debug\app-debug.apk
 ```
 
-Unit tests live in `app/src/test/java/`. They cover nutrition scaling, Atwater estimates, input parsing, fasting stage boundaries, custom-hour limits, progress clamping, fast stats, backup encoding and decoding, and update manifest parsing.
+Unit tests live in `app/src/test/java/`. They cover nutrition scaling, Atwater estimates, input parsing, fasting stage boundaries, custom-hour limits, progress clamping, fast stats, reminder schedules, backup encoding and decoding, and update manifest parsing.
 
 ## CI/CD
 
@@ -94,16 +99,16 @@ Each build gets `versionCode` = the GitHub run number, so every new build is new
 
 Android only installs an update over an app signed with the same key. Without a stored key, every CI runner creates a new throwaway key, so updates fail with "app not installed" or "signatures conflict". Set up a release key once:
 
-1. Create a keystore on your own machine (keep it private, never commit it):
+1. Create a keystore on your own machine (keep it private, never commit it). Keep it outside the repository:
 
    ```powershell
-   keytool -genkeypair -v -keystore arcfuel-release.jks -alias arcfuel -keyalg RSA -keysize 2048 -validity 10000
+   keytool -genkeypair -v -keystore arcfuel-release.keystore -alias arcfuel -keyalg RSA -keysize 2048 -validity 20000
    ```
 
 2. Encode it as base64 for a secret:
 
    ```powershell
-   [Convert]::ToBase64String([IO.File]::ReadAllBytes("arcfuel-release.jks")) | Set-Clipboard
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("arcfuel-release.keystore")) | Set-Clipboard
    ```
 
 3. In the repository, go to **Settings > Secrets and variables > Actions** and add:
@@ -123,7 +128,7 @@ Builds made before this key existed were signed by a different key. Export a bac
 
 1. Tap the gear icon at the top right to open **Settings**.
 2. Under **Updates**, tap **Check for updates**.
-3. If a newer build is available, tap **Download update**, then **Install**. Android may ask you to allow installs from Arc Fuel the first time. Grant it and tap **Install** again.
+3. If a newer build is available, tap **Download update**. Your browser downloads the APK. Open it and tap **Install**.
 
 ## Tech stack
 
@@ -136,7 +141,8 @@ Builds made before this key existed were signed by a different key. Export a bac
 
 - `domain/`: pure Kotlin logic (fasting calculations, nutrition math, input parsing)
 - `data/`: Room database for foods and diary entries, DataStore for settings and goals, and the JSON backup codec
-- `update/`: update manifest parsing, download and install through a FileProvider
+- `notifications/`: WorkManager jobs and the notification channel for fasting reminders
+- `update/`: update manifest parsing and the browser download link (no in-app installer)
 - `ui/`: Jetpack Compose screens, view models, reusable HUD components and theme
 
 ## Fasting stage disclaimer

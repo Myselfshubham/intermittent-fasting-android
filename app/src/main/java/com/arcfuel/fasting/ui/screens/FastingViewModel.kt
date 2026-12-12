@@ -7,6 +7,7 @@ import com.arcfuel.fasting.ArcFuelApplication
 import com.arcfuel.fasting.domain.FastSession
 import com.arcfuel.fasting.domain.FastingStats
 import com.arcfuel.fasting.domain.StreakCalculator
+import com.arcfuel.fasting.notifications.FastNotifier
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -68,11 +69,17 @@ class FastingViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun startFast(hours: Int) {
-        viewModelScope.launch { repository.startFast(hours, System.currentTimeMillis()) }
+        viewModelScope.launch {
+            val sessionId = repository.startFast(hours, System.currentTimeMillis())
+            FastNotifier.schedule(getApplication(), sessionId, hours)
+        }
     }
 
     fun endFast(session: FastSession) {
-        viewModelScope.launch { repository.endFast(session.id, System.currentTimeMillis()) }
+        viewModelScope.launch {
+            repository.endFast(session.id, System.currentTimeMillis())
+            FastNotifier.cancel(getApplication(), session.id)
+        }
     }
 
     private companion object {
