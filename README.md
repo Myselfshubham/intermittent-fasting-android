@@ -32,9 +32,10 @@ Fasting only uses the internet for one thing: checking whether a newer build exi
 ## Features
 
 - **Fast**: start an intermittent-fasting timer with presets (10, 12, 16, 18 and 20 hours) or a custom duration from 1 to 72 hours. A circular 24-hour ring shows the fasting stages as coloured bands, with a tick for each hour and labels every 3 hours. Progress sweeps around the ring, and reaching your goal triggers a burst animation. Fast history and stats are kept on the device.
-- **Reminders**: when a fast starts, Fasting schedules a notification every 2 hours that shows the time left (for example "6h 0m left on your 16h fast"). When the goal is reached, a final notification tells you to stop fasting and eat. Ending or cancelling the fast cancels the remaining reminders. Android may delay reminders slightly to save battery, so they are approximate.
+- **Fast times**: you can log a fast you forgot to start. Tap **SET TIME** before starting to pick an earlier start, such as 10 pm last night. Tap **Started** on a running fast to correct its start. When you end a fast, the END dialog defaults to now, so you can pick the actual end time if you were late. Tap any finished fast in the log to edit its start and end. Times cannot be in the future, and the end must come after the start.
+- **Reminders**: when a fast starts, Fasting schedules a notification every 2 hours that shows the time left (for example "6h 0m left on your 16h fast"). When the goal is reached, a final notification tells you to stop fasting and eat. Reminders that have already passed when you start or correct a fast are skipped. Ending or cancelling the fast cancels the remaining reminders. Android may delay reminders slightly to save battery, so they are approximate.
 - **Streak**: a calendar ticks each day that had a finished fast longer than 10 hours. The day is counted by the local date the fast ended. The current streak can start from today or yesterday, and the best streak is shown beside it. The active fast is not counted until it ends.
-- **Progress**: a bar chart of the last 7 or 30 days. Switch between fasting hours and calories. A dashed line marks your goal, and a tick marks each day that met it. Tap a bar to see its details.
+- **Progress**: a bar chart of the last 7 days. Switch between fasting hours and calories. A dashed line marks your goal, and a tick marks each day that met it. Tap a bar to see its details.
 - **Foods**: save a food once with its calories, protein, carbs and fat per 100 g. If calories are left blank, they are estimated from the macros using 4/4/9 kcal per gram.
 - **Diary**: log a day by picking a saved food and entering grams. Calories and macros are calculated automatically from the saved per-100 g values. Daily goals are editable.
 - **Settings** (gear icon, top right):
@@ -47,8 +48,8 @@ Each diary entry stores a snapshot of the food's per-100 g values, so editing or
 
 - Frosted-glass cards on a deep space gradient, with soft drifting glows in mint, cyan and violet.
 - Typography: [Manrope](https://fonts.google.com/specimen/Manrope) (SIL Open Font License), a clean geometric sans-serif used throughout the app.
-- Launcher icon: an original glass hourglass with frosted bulbs and a mint sand stream. It uses no third-party artwork.
-- Splash backdrop: [The Earth seen from Apollo 17](https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg) by NASA and the Apollo 17 crew, public domain, from Wikimedia Commons. Downloaded unchanged at 1280 px and dimmed in the app.
+- Launcher icon: a progress ring with an hourglass at its centre on a navy glow. It is drawn in code and uses no third-party artwork.
+- Opening animation: the mark fades and grows in, the name follows, and the app opens. It takes about 1.5 seconds.
 - Animations use springy presses, sweeping rings, spring-in streak ticks, a slow background drift, and slide, fade and scale transitions between tabs.
 
 ## Fasting stages

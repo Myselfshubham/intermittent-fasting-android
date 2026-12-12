@@ -21,7 +21,7 @@ data class TrendsUiState(
     val goals: DailyGoals = DailyGoals(),
 )
 
-const val TREND_WINDOW_DAYS = 30
+const val TREND_WINDOW_DAYS = 7
 
 class TrendsViewModel(application: Application) : AndroidViewModel(application) {
 

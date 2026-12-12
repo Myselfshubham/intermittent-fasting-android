@@ -36,4 +36,12 @@ class FastAlertPlannerTest {
         assertEquals(1, plan.size)
         assertTrue(plan.single().isCompletion)
     }
+
+    @Test
+    fun `alerts already passed are skipped and the rest count down from now`() {
+        val upcoming = FastAlertPlanner.upcoming(targetHours = 5, elapsedMillis = hours(3))
+
+        assertEquals(listOf(hours(1), hours(2)), upcoming.map { it.delayMillis })
+        assertTrue(upcoming.last().isCompletion)
+    }
 }

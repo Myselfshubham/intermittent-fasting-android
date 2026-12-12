@@ -35,6 +35,12 @@ object FastAlertPlanner {
         return reminders + completion
     }
 
+    /** The alerts still to come after [elapsedMillis] of the fast have passed, with delays measured from now. */
+    fun upcoming(targetHours: Int, elapsedMillis: Long): List<FastAlert> =
+        plan(targetHours)
+            .filter { it.delayMillis > elapsedMillis }
+            .map { it.copy(delayMillis = it.delayMillis - elapsedMillis) }
+
     private fun formatRemaining(millis: Long): String {
         val totalMinutes = TimeUnit.MILLISECONDS.toMinutes(millis)
         val hours = totalMinutes / 60

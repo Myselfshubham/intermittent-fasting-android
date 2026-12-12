@@ -47,7 +47,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.arcfuel.fasting.domain.DayTrend
 import com.arcfuel.fasting.domain.TrendMode
-import com.arcfuel.fasting.domain.TrendRange
 import com.arcfuel.fasting.domain.TrendSummary
 import com.arcfuel.fasting.ui.theme.ArcCyan
 import com.arcfuel.fasting.ui.theme.HulkGreen
@@ -75,9 +74,8 @@ fun TrendChart(
     modifier: Modifier = Modifier,
 ) {
     var mode by rememberSaveable { mutableStateOf(TrendMode.FASTING) }
-    var range by rememberSaveable { mutableStateOf(TrendRange.WEEK) }
     val accent = if (mode == TrendMode.FASTING) ArcCyan else VibraniumGold
-    val summary = TrendSummary.of(days.takeLast(range.days), mode, fastGoalHours, calorieGoal)
+    val summary = TrendSummary.of(days, mode, fastGoalHours, calorieGoal)
 
     HudCard(modifier = modifier, accent = accent) {
         Row(
@@ -91,23 +89,16 @@ fun TrendChart(
                 accent = accent,
                 onSelect = { mode = it },
             )
-            SegmentedControl(
-                options = listOf(TrendRange.WEEK to "7D", TrendRange.MONTH to "30D"),
-                selected = range,
-                accent = accent,
-                onSelect = { range = it },
-            )
         }
         Spacer(Modifier.height(16.dp))
         AnimatedContent(
-            targetState = mode to range,
+            targetState = mode,
             transitionSpec = { fadeIn(tween(350)) togetherWith fadeOut(tween(150)) },
             label = "trendChart",
-        ) { (chartMode, chartRange) ->
+        ) { chartMode ->
             TrendBars(
-                days = days.takeLast(chartRange.days),
+                days = days,
                 mode = chartMode,
-                range = chartRange,
                 fastGoalHours = fastGoalHours,
                 calorieGoal = calorieGoal,
             )
@@ -167,7 +158,6 @@ private fun <T> SegmentedControl(
 private fun TrendBars(
     days: List<DayTrend>,
     mode: TrendMode,
-    range: TrendRange,
     fastGoalHours: Int,
     calorieGoal: Double,
 ) {
@@ -228,7 +218,7 @@ private fun TrendBars(
                         }
                     }
                     Text(
-                        text = dayLabel(day, index, range),
+                        text = dayLabel(day),
                         style = MaterialTheme.typography.labelSmall,
                         color = if (index == selectedIndex) TextPrimary else TextMuted,
                         textAlign = TextAlign.Center,
@@ -278,11 +268,8 @@ private fun barColor(day: DayTrend, mode: TrendMode, fastGoalHours: Int, calorie
     else -> IronRed
 }
 
-private fun dayLabel(day: DayTrend, index: Int, range: TrendRange): String = when {
-    range == TrendRange.WEEK -> day.date.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault())
-    index % 5 == 4 -> day.date.dayOfMonth.toString()
-    else -> ""
-}
+private fun dayLabel(day: DayTrend): String =
+    day.date.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault())
 
 private fun detailText(day: DayTrend, mode: TrendMode): String {
     val date = DetailDate.format(day.date)

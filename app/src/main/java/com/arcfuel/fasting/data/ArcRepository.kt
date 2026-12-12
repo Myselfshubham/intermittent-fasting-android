@@ -92,10 +92,13 @@ class ArcRepository(
     fun observeActiveFast(): Flow<FastSession?> =
         fastDao.observeActive().map { it?.toDomain() }
 
-    suspend fun startFast(targetHours: Int, nowMillis: Long): Long =
-        fastDao.insert(FastEntity(startedAtMillis = nowMillis, endedAtMillis = null, targetHours = targetHours))
+    suspend fun startFast(targetHours: Int, startedAtMillis: Long): Long =
+        fastDao.insert(FastEntity(startedAtMillis = startedAtMillis, endedAtMillis = null, targetHours = targetHours))
 
-    suspend fun endFast(sessionId: Long, nowMillis: Long) = fastDao.markEnded(sessionId, nowMillis)
+    suspend fun endFast(sessionId: Long, endedAtMillis: Long) = fastDao.markEnded(sessionId, endedAtMillis)
+
+    suspend fun updateFastTimes(sessionId: Long, startedAtMillis: Long, endedAtMillis: Long?) =
+        fastDao.updateTimes(sessionId, startedAtMillis, endedAtMillis)
 
     suspend fun exportBackup(nowMillis: Long): ArcBackup = ArcBackup(
         exportedAtMillis = nowMillis,

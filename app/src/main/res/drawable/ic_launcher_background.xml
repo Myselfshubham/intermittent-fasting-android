@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher background: a deep navy glow behind the mark, fading to the app's black. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M0,0 L108,0 L108,108 L0,108 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="54"
+                android:centerY="50"
+                android:gradientRadius="80">
+                <item android:color="#FF1B2F55" android:offset="0" />
+                <item android:color="#FF0B1224" android:offset="0.6" />
+                <item android:color="#FF070B16" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

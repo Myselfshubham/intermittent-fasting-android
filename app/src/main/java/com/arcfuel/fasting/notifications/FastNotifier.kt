@@ -43,11 +43,12 @@ object FastNotifier {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
-    fun schedule(context: Context, sessionId: Long, targetHours: Int) {
+    /** Schedules the alerts still due for a fast that has already run for [elapsedMillis]. */
+    fun schedule(context: Context, sessionId: Long, targetHours: Int, elapsedMillis: Long) {
         val workManager = WorkManager.getInstance(context)
         val tag = tagFor(sessionId)
         workManager.cancelAllWorkByTag(tag)
-        FastAlertPlanner.plan(targetHours).forEach { alert ->
+        FastAlertPlanner.upcoming(targetHours, elapsedMillis).forEach { alert ->
             val request = OneTimeWorkRequestBuilder<FastAlertWorker>()
                 .setInitialDelay(alert.delayMillis, TimeUnit.MILLISECONDS)
                 .setInputData(

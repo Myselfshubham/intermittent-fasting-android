@@ -60,4 +60,7 @@ interface FastDao {
 
     @Query("UPDATE fasts SET endedAtMillis = :endedAtMillis WHERE id = :id")
     suspend fun markEnded(id: Long, endedAtMillis: Long)
+
+    @Query("UPDATE fasts SET startedAtMillis = :startedAtMillis, endedAtMillis = :endedAtMillis WHERE id = :id")
+    suspend fun updateTimes(id: Long, startedAtMillis: Long, endedAtMillis: Long?)
 }

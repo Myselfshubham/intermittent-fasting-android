@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.arcfuel.fasting.ArcFuelApplication
 import com.arcfuel.fasting.domain.FastSession
 import com.arcfuel.fasting.domain.FastingStats
+import com.arcfuel.fasting.domain.FastTimeRules
 import com.arcfuel.fasting.domain.StreakCalculator
 import com.arcfuel.fasting.notifications.FastNotifier
 import java.time.Instant
@@ -68,17 +69,37 @@ class FastingViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch { repository.goalsStore.saveSelectedFastHours(hours) }
     }
 
-    fun startFast(hours: Int) {
+    fun startFast(hours: Int, startedAtMillis: Long) {
+        val now = System.currentTimeMillis()
+        if (FastTimeRules.validate(startedAtMillis, null, now) != null) return
         viewModelScope.launch {
-            val sessionId = repository.startFast(hours, System.currentTimeMillis())
-            FastNotifier.schedule(getApplication(), sessionId, hours)
+            val sessionId = repository.startFast(hours, startedAtMillis)
+            FastNotifier.schedule(getApplication(), sessionId, hours, elapsedMillis = now - startedAtMillis)
         }
     }
 
-    fun endFast(session: FastSession) {
+    fun endFast(session: FastSession, endedAtMillis: Long) {
+        if (FastTimeRules.validate(session.startedAtMillis, endedAtMillis, System.currentTimeMillis()) != null) return
         viewModelScope.launch {
-            repository.endFast(session.id, System.currentTimeMillis())
+            repository.endFast(session.id, endedAtMillis)
             FastNotifier.cancel(getApplication(), session.id)
+        }
+    }
+
+    /** Corrects the times of a fast. Changing a running fast's start also moves its remaining alerts. */
+    fun updateFastTimes(session: FastSession, startedAtMillis: Long, endedAtMillis: Long?) {
+        val now = System.currentTimeMillis()
+        if (FastTimeRules.validate(startedAtMillis, endedAtMillis, now) != null) return
+        viewModelScope.launch {
+            repository.updateFastTimes(session.id, startedAtMillis, endedAtMillis)
+            if (endedAtMillis == null) {
+                FastNotifier.schedule(
+                    getApplication(),
+                    session.id,
+                    session.targetHours,
+                    elapsedMillis = now - startedAtMillis,
+                )
+            }
         }
     }
 

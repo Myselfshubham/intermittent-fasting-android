@@ -7,11 +7,6 @@ import java.time.ZoneId
 
 enum class TrendMode { FASTING, NUTRITION }
 
-enum class TrendRange(val days: Int) {
-    WEEK(7),
-    MONTH(30),
-}
-
 /** One calendar day. Null means nothing was recorded for that measure that day. */
 data class DayTrend(
     val date: LocalDate,

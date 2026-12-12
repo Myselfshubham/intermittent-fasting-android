@@ -36,7 +36,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -50,12 +49,12 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -67,6 +66,8 @@ import com.arcfuel.fasting.domain.FastingPreset
 import com.arcfuel.fasting.domain.FastingStage
 import com.arcfuel.fasting.domain.FastingStats
 import com.arcfuel.fasting.domain.STREAK_MIN_HOURS
+import com.arcfuel.fasting.ui.components.FastTimesDialog
+import com.arcfuel.fasting.ui.components.FastTimesMode
 import com.arcfuel.fasting.ui.components.GoalBurst
 import com.arcfuel.fasting.ui.components.GradientButton
 import com.arcfuel.fasting.ui.components.HudCard
@@ -97,6 +98,10 @@ fun FastingScreen(viewModel: FastingViewModel = viewModel()) {
     val trendsViewModel: TrendsViewModel = viewModel()
     val trends by trendsViewModel.state.collectAsStateWithLifecycle()
     var showEndConfirm by remember { mutableStateOf(false) }
+    var pendingStartMillis by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showStartPicker by remember { mutableStateOf(false) }
+    var correctingStart by remember { mutableStateOf(false) }
+    var editingFast by remember { mutableStateOf<FastSession?>(null) }
     val active = state.activeFast
     val isCustom = FastingPreset.fromHours(state.selectedHours) == null
     val context = LocalContext.current
@@ -120,6 +125,9 @@ fun FastingScreen(viewModel: FastingViewModel = viewModel()) {
             )
             IdleDial(
                 hours = state.selectedHours,
+                startMillis = pendingStartMillis,
+                onEditStart = { showStartPicker = true },
+                onResetStart = { pendingStartMillis = null },
                 onStart = {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
@@ -127,13 +135,15 @@ fun FastingScreen(viewModel: FastingViewModel = viewModel()) {
                     ) {
                         notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                     }
-                    viewModel.startFast(state.selectedHours)
+                    viewModel.startFast(state.selectedHours, pendingStartMillis ?: System.currentTimeMillis())
+                    pendingStartMillis = null
                 },
             )
         } else {
             ActiveFast(
                 session = active,
                 nowMillis = state.nowMillis,
+                onEditStart = { correctingStart = true },
                 onEndRequested = { showEndConfirm = true },
             )
         }
@@ -152,31 +162,69 @@ fun FastingScreen(viewModel: FastingViewModel = viewModel()) {
             fastGoalHours = trends.fastGoalHours,
             calorieGoal = trends.goals.calories,
         )
-        FastHistory(state.history, state.nowMillis)
+        FastHistory(state.history, state.nowMillis, onEdit = { editingFast = it })
         Spacer(Modifier.height(24.dp))
     }
 
+    if (showStartPicker) {
+        FastTimesDialog(
+            title = "START TIME",
+            confirmLabel = "SET",
+            mode = FastTimesMode.SET_START,
+            initialStartMillis = pendingStartMillis ?: System.currentTimeMillis(),
+            initialEndMillis = null,
+            onConfirm = { startedAt, _ ->
+                pendingStartMillis = startedAt
+                showStartPicker = false
+            },
+            onDismiss = { showStartPicker = false },
+        )
+    }
+
+    if (correctingStart && active != null) {
+        FastTimesDialog(
+            title = "CORRECT START",
+            confirmLabel = "SAVE",
+            mode = FastTimesMode.SET_START,
+            initialStartMillis = active.startedAtMillis,
+            initialEndMillis = null,
+            onConfirm = { startedAt, _ ->
+                viewModel.updateFastTimes(active, startedAt, null)
+                correctingStart = false
+            },
+            onDismiss = { correctingStart = false },
+        )
+    }
+
     if (showEndConfirm && active != null) {
-        AlertDialog(
-            onDismissRequest = { showEndConfirm = false },
-            containerColor = SpaceNavy,
-            title = { Text("END FAST?", style = MaterialTheme.typography.titleLarge, color = IronRed) },
-            text = {
-                Text(
-                    "You have fasted for ${formatHoursMinutes(active.elapsedMillis(state.nowMillis))}. " +
-                        "Ending now saves this fast to your log.",
-                    color = TextPrimary,
-                )
+        FastTimesDialog(
+            title = "END FAST?",
+            confirmLabel = "END",
+            confirmColor = IronRed,
+            dismissLabel = "KEEP GOING",
+            mode = FastTimesMode.END_RUNNING,
+            initialStartMillis = active.startedAtMillis,
+            initialEndMillis = null,
+            onConfirm = { _, endedAt ->
+                viewModel.endFast(active, endedAt ?: System.currentTimeMillis())
+                showEndConfirm = false
             },
-            confirmButton = {
-                TextButton(onClick = {
-                    viewModel.endFast(active)
-                    showEndConfirm = false
-                }) { Text("END", color = IronRed, fontWeight = FontWeight.Black) }
+            onDismiss = { showEndConfirm = false },
+        )
+    }
+
+    editingFast?.let { session ->
+        FastTimesDialog(
+            title = "EDIT FAST",
+            confirmLabel = "SAVE",
+            mode = FastTimesMode.EDIT_COMPLETED,
+            initialStartMillis = session.startedAtMillis,
+            initialEndMillis = session.endedAtMillis,
+            onConfirm = { startedAt, endedAt ->
+                viewModel.updateFastTimes(session, startedAt, endedAt)
+                editingFast = null
             },
-            dismissButton = {
-                TextButton(onClick = { showEndConfirm = false }) { Text("KEEP GOING", color = ArcCyan) }
-            },
+            onDismiss = { editingFast = null },
         )
     }
 }
@@ -268,7 +316,13 @@ private fun ProtocolChip(
 }
 
 @Composable
-private fun IdleDial(hours: Int, onStart: () -> Unit) {
+private fun IdleDial(
+    hours: Int,
+    startMillis: Long?,
+    onEditStart: () -> Unit,
+    onResetStart: () -> Unit,
+    onStart: () -> Unit,
+) {
     val eatingWindow = FastingCalculator.eatingWindowHours(hours)
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         PhaseRing(elapsedHours = 0.0, goalHours = hours) {
@@ -278,6 +332,7 @@ private fun IdleDial(hours: Int, onStart: () -> Unit) {
                 Text("FAST", style = MaterialTheme.typography.labelSmall, color = TextMuted)
             }
         }
+        StartTimeRow(startMillis = startMillis, onEdit = onEditStart, onReset = onResetStart)
         Text(
             "Eating window: ${eatingWindow}h",
             style = MaterialTheme.typography.labelMedium,
@@ -293,9 +348,29 @@ private fun IdleDial(hours: Int, onStart: () -> Unit) {
 }
 
 @Composable
+private fun StartTimeRow(startMillis: Long?, onEdit: () -> Unit, onReset: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = if (startMillis == null) "Starts now" else "Starts ${formatDateTime(startMillis)}",
+            style = MaterialTheme.typography.labelMedium,
+            color = if (startMillis == null) TextMuted else VibraniumGold,
+        )
+        TextButton(onClick = onEdit) {
+            Text(if (startMillis == null) "SET TIME" else "CHANGE", style = MaterialTheme.typography.labelSmall, color = ArcCyan)
+        }
+        if (startMillis != null) {
+            TextButton(onClick = onReset) {
+                Text("NOW", style = MaterialTheme.typography.labelSmall, color = TextMuted)
+            }
+        }
+    }
+}
+
+@Composable
 private fun ActiveFast(
     session: FastSession,
     nowMillis: Long,
+    onEditStart: () -> Unit,
     onEndRequested: () -> Unit,
 ) {
     val elapsedMillis = session.elapsedMillis(nowMillis)
@@ -352,6 +427,7 @@ private fun ActiveFast(
                 value = formatDateTime(session.startedAtMillis).substringAfter(" · "),
                 accent = VibraniumGold,
                 modifier = Modifier.weight(1f),
+                onClick = onEditStart,
             )
         }
 
@@ -370,8 +446,9 @@ private fun InfoTile(
     value: String,
     accent: Color,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
 ) {
-    HudCard(modifier = modifier, accent = accent) {
+    HudCard(modifier = if (onClick != null) modifier.clickable(onClick = onClick) else modifier, accent = accent) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = accent)
         Spacer(Modifier.height(6.dp))
         Text(value, style = MaterialTheme.typography.titleMedium, color = TextPrimary)
@@ -402,7 +479,7 @@ private fun StatTile(label: String, value: String, accent: Color, modifier: Modi
 }
 
 @Composable
-private fun FastHistory(history: List<FastSession>, nowMillis: Long) {
+private fun FastHistory(history: List<FastSession>, nowMillis: Long, onEdit: (FastSession) -> Unit) {
     HudSectionTitle("Fast log")
     if (history.isEmpty()) {
         HudCard(accent = SpaceOutline) {
@@ -425,16 +502,16 @@ private fun FastHistory(history: List<FastSession>, nowMillis: Long) {
             visible = visible,
             enter = fadeIn(tween(400, delayMillis = (index * 60).coerceAtMost(600))),
         ) {
-            FastHistoryRow(session, nowMillis)
+            FastHistoryRow(session, nowMillis, onEdit)
         }
     }
 }
 
 @Composable
-private fun FastHistoryRow(session: FastSession, nowMillis: Long) {
+private fun FastHistoryRow(session: FastSession, nowMillis: Long, onEdit: (FastSession) -> Unit) {
     val goalMet = session.reachedGoal(nowMillis)
     val accent = if (goalMet) HulkGreen else IronRed
-    HudCard(accent = accent) {
+    HudCard(modifier = Modifier.clickable { onEdit(session) }, accent = accent) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Icon(
                 imageVector = if (goalMet) Icons.Filled.EmojiEvents else Icons.Filled.Stop,
