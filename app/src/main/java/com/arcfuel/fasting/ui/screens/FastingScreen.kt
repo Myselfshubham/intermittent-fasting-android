@@ -74,6 +74,7 @@ import com.arcfuel.fasting.ui.components.HudSectionTitle
 import com.arcfuel.fasting.ui.components.PhaseRing
 import com.arcfuel.fasting.ui.components.StageTimeline
 import com.arcfuel.fasting.ui.components.StreakCalendar
+import com.arcfuel.fasting.ui.components.TrendChart
 import com.arcfuel.fasting.ui.components.accent
 import com.arcfuel.fasting.ui.components.pressScale
 import com.arcfuel.fasting.ui.formatDateTime
@@ -93,6 +94,8 @@ private const val CUSTOM_CHIP = -1
 @Composable
 fun FastingScreen(viewModel: FastingViewModel = viewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val trendsViewModel: TrendsViewModel = viewModel()
+    val trends by trendsViewModel.state.collectAsStateWithLifecycle()
     var showEndConfirm by remember { mutableStateOf(false) }
     val active = state.activeFast
     val isCustom = FastingPreset.fromHours(state.selectedHours) == null
@@ -142,6 +145,12 @@ fun FastingScreen(viewModel: FastingViewModel = viewModel()) {
             "A tick marks a day with a finished fast longer than ${STREAK_MIN_HOURS.toInt()}h. Best streak: ${state.bestStreak} days.",
             style = MaterialTheme.typography.labelSmall,
             color = TextMuted,
+        )
+        HudSectionTitle("Progress")
+        TrendChart(
+            days = trends.days,
+            fastGoalHours = trends.fastGoalHours,
+            calorieGoal = trends.goals.calories,
         )
         FastHistory(state.history, state.nowMillis)
         Spacer(Modifier.height(24.dp))

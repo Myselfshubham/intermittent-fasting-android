@@ -32,6 +32,9 @@ interface FoodLogDao {
     fun observeDay(epochDay: Long): Flow<List<FoodLogEntity>>
 
     @Query("SELECT * FROM food_log")
+    fun observeAll(): Flow<List<FoodLogEntity>>
+
+    @Query("SELECT * FROM food_log")
     suspend fun getAll(): List<FoodLogEntity>
 
     @Insert(onConflict = OnConflictStrategy.ABORT)

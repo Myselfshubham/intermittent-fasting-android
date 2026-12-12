@@ -19,6 +19,7 @@ data class Food(
 
 data class DiaryEntry(
     val id: Long,
+    val epochDay: Long,
     val foodName: String,
     val grams: Double,
     val per100g: Macros,
@@ -64,6 +65,9 @@ class ArcRepository(
 
     fun observeDiary(epochDay: Long): Flow<List<DiaryEntry>> =
         foodLogDao.observeDay(epochDay).map { list -> list.map { it.toDomain() } }
+
+    fun observeAllDiary(): Flow<List<DiaryEntry>> =
+        foodLogDao.observeAll().map { list -> list.map { it.toDomain() } }
 
     suspend fun logFood(epochDay: Long, food: Food, grams: Double, nowMillis: Long) {
         foodLogDao.insert(
@@ -191,6 +195,7 @@ class ArcRepository(
 
     private fun FoodLogEntity.toDomain() = DiaryEntry(
         id = id,
+        epochDay = epochDay,
         foodName = foodName,
         grams = grams,
         per100g = Macros(caloriesPer100g, proteinPer100g, carbsPer100g, fatPer100g),

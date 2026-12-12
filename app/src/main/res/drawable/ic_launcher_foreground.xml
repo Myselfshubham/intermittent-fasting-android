@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Original glass shield: frosted gradient body, mint ring emblem and a highlight. Sits inside the 66dp adaptive safe zone. -->
+<!-- Original glass hourglass: frosted bulbs, mint sand and a falling stream. Sits inside the 66dp adaptive safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
@@ -7,26 +7,21 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:pathData="M54,24 L77,31 L77,52 C77,68 67,78 54,85 C41,78 31,68 31,52 L31,31 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="linear"
-                android:startX="54"
-                android:startY="24"
-                android:endX="54"
-                android:endY="85">
-                <item android:color="#F4F7FF" android:offset="0" />
-                <item android:color="#8FD8FF" android:offset="0.5" />
-                <item android:color="#6C8CFF" android:offset="1" />
-            </gradient>
-        </aapt:attr>
-    </path>
+        android:fillColor="#F4F7FF"
+        android:pathData="M40,24 L68,24 L68,28 L40,28 Z M40,80 L68,80 L68,84 L40,84 Z" />
     <path
-        android:fillType="evenOdd"
+        android:fillColor="#4DFFFFFF"
+        android:strokeColor="#CFEFFF"
+        android:strokeWidth="2"
+        android:pathData="M42,28 L66,28 C66,39 58,47 56,54 L52,54 C50,47 42,39 42,28 Z M52,54 L56,54 C58,61 66,69 66,80 L42,80 C42,69 50,61 52,54 Z" />
+    <path
         android:fillColor="#7EF0C4"
-        android:pathData="M54,39 A13,13 0 1,0 54.1,39 Z M54,43 A9,9 0 1,0 54.1,43 Z" />
+        android:pathData="M45,31 L63,31 C63,37 58,42 54,46 C50,42 45,37 45,31 Z M45,80 L63,80 L63,74 C63,68 57,64 54,63 C51,64 45,68 45,74 Z" />
+    <path
+        android:fillColor="#7EF0C4"
+        android:pathData="M53.5,54 L54.5,54 L54.5,63 L53.5,63 Z" />
     <path
         android:fillColor="#FFFFFF"
-        android:fillAlpha="0.55"
-        android:pathData="M36,36 C39,30 46,27 54,27 L54,31 C47,31 41,34 38,39 Z" />
+        android:fillAlpha="0.6"
+        android:pathData="M46,33 L48,33 L48,40 C47,38 46,36 46,33 Z" />
 </vector>

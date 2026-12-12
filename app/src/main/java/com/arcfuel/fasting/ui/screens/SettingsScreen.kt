@@ -163,7 +163,7 @@ fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = viewModel(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "Fasting is an intermittent fasting tracker with a food log, macro tracker and fasting " +
-                        "reminders. The shield, colours and glass theme are original artwork, and the Manrope " +
+                        "reminders. The hourglass, colours and glass theme are original artwork, and the Manrope " +
                         "font is licensed under the SIL Open Font License.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextMuted,
